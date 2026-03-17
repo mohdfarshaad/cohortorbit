@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction, CookieOptions } from "express";
 
 import AuthService from "./auth.service.js";
 import { ApiError } from "../../utils/ApiError.js";
@@ -8,18 +8,22 @@ import { loginSchema, registerSchema } from "./auth.schema.js";
 
 const isProd = process.env.NODE_ENV === "production";
 
-const cookieOptions: Record<string, any> = {
+const baseCookieOptions: CookieOptions = {
   httpOnly: true,
-  secure: isProd, 
-  sameSite: isProd ? "lax" : "strict",
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax",
+  path: "/",
+};
+
+const cookieOptions = {
+  ...baseCookieOptions,
   maxAge: 15 * 60 * 1000,
 };
 
 const refreshCookieOptions = {
-  ...cookieOptions,
+  ...baseCookieOptions,
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
-
 
 class AuthController {
   constructor(private readonly authService: AuthService) {}

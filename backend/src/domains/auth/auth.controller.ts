@@ -8,13 +8,16 @@ import { loginSchema, registerSchema } from "./auth.schema.js";
 
 const isProd = process.env.NODE_ENV === "production";
 
-const cookieOptions = {
+const cookieOptions: Record<string, any> = {
   httpOnly: true,
   secure: isProd,
-  sameSite: "strict" as const,
+  sameSite: "strict",
   maxAge: 15 * 60 * 1000,
-  domain: isProd ? "https://cohort-orbit.vercel.app" : undefined,
 };
+
+if (isProd) {
+  cookieOptions.domain = "cohort-orbit.vercel.app";
+}
 
 const refreshCookieOptions = {
   ...cookieOptions,

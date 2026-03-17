@@ -1,0 +1,21 @@
+"use client";
+
+import { AppSidebar } from "@/components/AppSidebar";
+import { Navbar } from "@/components/Navbar";
+import { SidebarProvider } from "@/components/ui/sidebar";
+
+export default function InstructorLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <SidebarProvider>
+      <AppSidebar />
+      <main className="flex h-screen w-full flex-col px-4">
+        <Navbar />
+        {children}
+      </main>
+    </SidebarProvider>
+  );
+}

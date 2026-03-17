@@ -1,0 +1,91 @@
+"use client";
+
+import { Item } from "@/components/ui/item";
+import { PlayCircle } from "lucide-react";
+import Image from "next/image";
+import { ReactNode, useState } from "react";
+import { VideoPreviewDialog } from "./VideoPreviewDialog";
+
+interface LessonItemProps {
+  id: string;
+  title: string;
+  description: string;
+  order: number;
+  videoUrl?: string;
+  actions?: ReactNode;
+}
+
+export function LessonItem({
+  title,
+  description,
+  order,
+  videoUrl,
+  actions,
+}: LessonItemProps) {
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+
+  const getThumbnail = (url?: string) => {
+    if (!url) return null;
+
+    return url
+      .replace("/video/upload/", "/video/upload/so_1/")
+      .replace(/\.(mp4|mov|webm)$/, ".jpg");
+  };
+
+  return (
+    <>
+      <Item
+        variant="outline"
+        className="group cursor-pointer overflow-hidden rounded-xl transition hover:shadow-xl"
+        onClick={() => {
+          if (videoUrl) setIsVideoModalOpen(true);
+        }}
+      >
+        <div className="flex items-center justify-between w-full gap-4 p-4">
+          {/* Thumbnail */}
+          <div className="relative w-40 h-24 shrink-0 overflow-hidden rounded-md bg-muted">
+            {videoUrl ? (
+              <Image
+                src={getThumbnail(videoUrl)!}
+                alt={title}
+                fill
+                className="object-cover"
+              />
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <PlayCircle className="h-8 w-8 text-muted-foreground/50" />
+              </div>
+            )}
+          </div>
+          {/* Content */}
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold truncate">
+              {order}. {title}
+            </h3>
+            <p className="text-sm text-muted-foreground line-clamp-2">
+              {description}
+            </p>
+          </div>
+          {/* Actions */}
+          {actions && (
+            <div
+              className="flex shrink-0 gap-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {actions}
+            </div>
+          )}
+        </div>
+      </Item>
+
+      {videoUrl && (
+        <VideoPreviewDialog
+          title={title}
+          videoUrl={videoUrl}
+          open={isVideoModalOpen}
+          onOpenChange={setIsVideoModalOpen}
+        />
+      )}
+    </>
+  );
+}

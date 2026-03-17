@@ -1,0 +1,72 @@
+import type { NextFunction, Request, Response } from "express";
+
+import OrderService from "./order.service.js";
+import { ApiResponse } from "../../utils/ApiResponse.js";
+import { createOrderSchema } from "./order.schema.js";
+
+class OrderController {
+  constructor(private readonly orderService: OrderService) {}
+
+  getUserOrders = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user?.id!;
+      const orders = await this.orderService.getUserOrders(userId);
+      res.json(new ApiResponse(200, orders, "Orders fetched successfully"));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getOrderById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const order = await this.orderService.getOrder(String(req.params.id));
+      res.json(new ApiResponse(200, order, "Order fetched successfully"));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  createOrder = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user?.id!;
+      const dto = createOrderSchema.parse(req.body);
+      const result = await this.orderService.createOrder(userId, dto);
+      res.json(new ApiResponse(200, result, "Order created successfully"));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  // verifyPayment = async (req: Request, res: Response, next: NextFunction) => {
+  //   try {
+  //     const dto = verifyOrderSchema.parse(req.body);
+  //     const order = await this.orderService.verifyPayment(dto);
+  //     res.json(new ApiResponse(200, order, "Payment verified successfully"));
+  //   } catch (error) {
+  //     next(error);
+  //   }
+  // };
+
+  updateOrder = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const order = await this.orderService.updateOrder(
+        String(req.params.id),
+        req.body,
+      );
+      res.json(new ApiResponse(200, order, "Order updated successfully"));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deleteOrder = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      await this.orderService.deleteOrder(String(req.params.id));
+      res.json(new ApiResponse(200, null, "Order deleted successfully"));
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+export default OrderController;

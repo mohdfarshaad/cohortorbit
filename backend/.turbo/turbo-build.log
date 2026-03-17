@@ -1,0 +1,5 @@
+[6n[?9001h[?1004h[m]0;C:\WINDOWS\system32\cmd.exe[?25h[35m[2m$[m [1m[2mprisma generate && tsc
+[?25l[22m[2mLoaded Prisma config from prisma.config.ts.[4;1H[?25h[22mPrisma config detected, skipping environment variable loading.
+[2mPrisma schema loaded from prisma\schema.prisma
+[?25l[22m
+✔ Generated [1mPrisma Client[22m (6.19.2)[2m to .\prisma\generated[22m in 327ms[9;1H[?25h[?9001l[?1004l

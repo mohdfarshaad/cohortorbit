@@ -10,19 +10,16 @@ const isProd = process.env.NODE_ENV === "production";
 
 const cookieOptions: Record<string, any> = {
   httpOnly: true,
-  secure: isProd,
-  sameSite: "strict",
+  secure: isProd, 
+  sameSite: isProd ? "lax" : "strict",
   maxAge: 15 * 60 * 1000,
 };
-
-if (isProd) {
-  cookieOptions.domain = "cohort-orbit.vercel.app";
-}
 
 const refreshCookieOptions = {
   ...cookieOptions,
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
+
 
 class AuthController {
   constructor(private readonly authService: AuthService) {}

@@ -6,6 +6,21 @@ import { ApiResponse } from "../../utils/ApiResponse.js";
 import { verifyAccessToken } from "../../utils/token.js";
 import { loginSchema, registerSchema } from "./auth.schema.js";
 
+const isProd = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: "strict" as const,
+  maxAge: 15 * 60 * 1000,
+  domain: isProd ? "https://cohort-orbit.vercel.app" : undefined,
+};
+
+const refreshCookieOptions = {
+  ...cookieOptions,
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+};
+
 class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -20,19 +35,8 @@ class AuthController {
       const { user, accessToken, refreshToken } =
         await this.authService.login(loginDTO);
 
-      res.cookie("accessToken", accessToken, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-        maxAge: 15 * 60 * 1000,
-      });
-
-      res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      });
+      res.cookie("accessToken", accessToken, cookieOptions);
+      res.cookie("refreshToken", refreshToken, refreshCookieOptions);
 
       const userData = {
         id: user.id,
@@ -62,19 +66,8 @@ class AuthController {
       const { user, accessToken, refreshToken } =
         await this.authService.register(registerDTO);
 
-      res.cookie("accessToken", accessToken, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-        maxAge: 15 * 60 * 1000,
-      });
-
-      res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-        maxAge: 7 * 24 * 60 * 60 * 1000,
-      });
+      res.cookie("accessToken", accessToken, cookieOptions);
+      res.cookie("refreshToken", refreshToken, refreshCookieOptions);
 
       const userData = {
         id: user.id,
@@ -142,12 +135,7 @@ class AuthController {
 
       const { accessToken } = await this.authService.refresh(refreshToken);
 
-      res.cookie("accessToken", accessToken, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "strict",
-        maxAge: 15 * 60 * 1000,
-      });
+      res.cookie("accessToken", accessToken, cookieOptions);
 
       return res.json(
         new ApiResponse(200, {}, "Access token refreshed successfully"),

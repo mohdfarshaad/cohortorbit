@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Mail, Lock, Loader2, PersonStanding } from "lucide-react";
@@ -11,26 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/providers/AuthProvider";
 import Link from "next/link";
-import { Role } from "@/lib/types/user.types";
 
 export function RegisterForm() {
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const { register, user, loading } = useAuth();
-
-  useEffect(() => {
-    if (user && !loading) {
-      if (user.role == Role.INSTRUCTOR) {
-        router.push("/studio");
-      } else if (user.role == Role.STUDENT) {
-        router.push("/learn");
-      }
-    }
-  }, [user, loading, router]);
+  const { register } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

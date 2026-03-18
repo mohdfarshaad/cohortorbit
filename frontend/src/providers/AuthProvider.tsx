@@ -51,6 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  console.log("User from fetchUser:", user)
+
   const fetchUser = useCallback(
     async (skipLoading = false) => {
       if (typeof window !== "undefined") {
@@ -106,6 +108,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error("Failed to fetch user");
     }
 
+    console.log("User from Register:", userRes)
+
     setUser(userRes.data);
     if (userRes.data.role === Role.INSTRUCTOR) {
       router.replace("/studio");
@@ -128,6 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!userRes) {
       throw new Error("Failed to fetch user");
     }
+     console.log("User from Login:", userRes)
     setUser(userRes.data);
 
     if (userRes.data.role === Role.INSTRUCTOR) {

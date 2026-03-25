@@ -14,7 +14,7 @@ import BillingRouter from "./domains/billing/billing.routes.js";
 const app = express();
 
 const allowedOrigins = [
-  "https://cohortorbit.zyverce.com",
+  "https://cohortorbit.zyverce.com","http://localhost:3000"
 ];
 
 app.use(

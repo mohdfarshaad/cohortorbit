@@ -10,9 +10,10 @@ const isProd = process.env.NODE_ENV === "production";
 
 const baseCookieOptions: CookieOptions = {
   httpOnly: true,
-  secure: isProd,
-  sameSite: isProd ? "none" : "lax",
-  path: "/",
+  secure: true,
+  sameSite: 'none',
+  domain: '.cohortorbit.zyverce.com',
+  path: '/',
 };
 
 const cookieOptions = {

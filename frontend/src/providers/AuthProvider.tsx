@@ -47,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       if (isMounted.current) {
         setUser(null);
+        router.replace("/login");
       }
     }
   }, []);
@@ -120,27 +121,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 const login = async (data: LoginDTO) => {
   setError(null);
   const res = await AuthAPI.login(data);
-  console.log('Login API response:', res); 
+
   if (!res) {
     setError("Login failed");
     throw new Error("Login failed");
   }
 
   const userRes = await AuthAPI.me();
-  console.log('Me API response:', userRes); 
+  
   if (!userRes) {
     throw new Error("Failed to fetch user");
   }
 
-  console.log('User data:', userRes.data); 
   setUser(userRes.data);
 
-  console.log('Role:', userRes.data.role); 
   if (userRes.data.role === Role.INSTRUCTOR) {
-    console.log('Redirecting to /studio'); 
     router.replace("/studio");
   } else {
-    console.log('Redirecting to /learn'); 
     router.replace("/learn");
   }
 };

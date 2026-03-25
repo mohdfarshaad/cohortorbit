@@ -110,7 +110,7 @@ export default function CoursePlayerPage() {
 
       <div className="flex flex-col lg:flex-row flex-1 overflow-hidden">
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-5xl mx-auto p-4 space-y-6">
+          <div className="max-w-5xl mx-auto p-0 md:p-4 space-y-6">
             {/* Video Player */}
             <div className="aspect-video rounded-xl overflow-hidden bg-black shadow-lg">
               <iframe

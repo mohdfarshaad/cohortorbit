@@ -364,15 +364,60 @@ export default function StudentLandingPage() {
 export function CourseCarousel({ courses }: { courses: Course[] }) {
   return (
     <div className="space-y-4">
-      <ScrollArea className="w-full">
-        <div className="flex gap-6 pb-6">
+      <div className="block lg:hidden">
+        <ScrollArea className="h-125 w-full">
+          <div className="flex flex-col gap-4">
+            {courses.map((course) => (
+              <div key={course.id} className="w-full">
+                <Card className="flex flex-col overflow-hidden hover:shadow-md transition">
+                  <div className="relative aspect-video w-full">
+                    <Image
+                      src={
+                        course.thumbnailUrl ||
+                        "/images/thumbnail_placeholder.jpeg"
+                      }
+                      alt={course.title}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+
+                  <CardContent className="p-3 space-y-2">
+                    <h3 className="text-sm font-semibold line-clamp-2">
+                      {course.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground line-clamp-2">
+                      {course.description}
+                    </p>
+                  </CardContent>
+
+                  <CardFooter className="mt-auto p-3 pt-0">
+                    <Link
+                      href={`/learn/catalog/${course.slug}`}
+                      className="w-full"
+                    >
+                      <Button className="w-full text-sm" size="sm">
+                        Enroll Now
+                      </Button>
+                    </Link>
+                  </CardFooter>
+                </Card>
+              </div>
+            ))}
+          </div>
+          <ScrollBar orientation="vertical" />
+        </ScrollArea>
+      </div>
+
+      <div className="hidden lg:block w-full overflow-x-auto">
+        <div className="flex gap-6 pb-4 min-w-min">
           {courses.map((course) => (
             <div
               key={course.id}
-              className="flex-none w-70 sm:w-[320px] md:w-95"
+              className="flex-none w-70 md:w-75 lg:w-[320px]"
             >
-              <Card className="h-full flex flex-col overflow-hidden border bg-card hover:border-primary/50 transition-all duration-300">
-                <div className="relative aspect-video w-full overflow-hidden">
+              <Card className="h-full flex flex-col overflow-hidden hover:shadow-md transition">
+                <div className="relative aspect-video w-full">
                   <Image
                     src={
                       course.thumbnailUrl ||
@@ -380,30 +425,32 @@ export function CourseCarousel({ courses }: { courses: Course[] }) {
                     }
                     alt={course.title}
                     fill
-                    className="object-cover hover:scale-105 transition-transform duration-500"
+                    className="object-cover"
                   />
                 </div>
 
-                <CardContent className="p-5 space-y-3">
-                  <h3 className="text-lg font-bold line-clamp-1">
+                <CardContent className="p-4 space-y-2">
+                  <h3 className="text-base font-semibold line-clamp-2">
                     {course.title}
                   </h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+                  <p className="text-sm text-muted-foreground line-clamp-2">
                     {course.description}
                   </p>
                 </CardContent>
 
-                <CardFooter className="mt-auto p-5 pt-0">
-                  <Link href={`/login`} className="w-full">
-                    <Button className="w-full rounded-xl">Enroll Now</Button>
+                <CardFooter className="mt-auto p-4 pt-0">
+                  <Link
+                    href={`/learn/catalog/${course.slug}`}
+                    className="w-full"
+                  >
+                    <Button className="w-full">Enroll Now</Button>
                   </Link>
                 </CardFooter>
               </Card>
             </div>
           ))}
         </div>
-        <ScrollBar orientation="horizontal" />
-      </ScrollArea>
+      </div>
     </div>
   );
 }

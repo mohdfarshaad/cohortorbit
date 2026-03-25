@@ -46,14 +46,14 @@ export default function Page() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-10">
+    <div className="max-w-6xl mx-auto p-4 md:p-6 space-y-8 md:space-y-10">
       {/* Banner */}
-      <header className="rounded-xl bg-primary/5 border border-primary/10 p-6 flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">
+      <header className="rounded-xl bg-primary/5 border border-primary/10 p-4 md:p-6 flex flex-col gap-2">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
           Welcome {user?.fullName.split(" ")[0]}{" "}
           {user?.fullName.split(" ")[1] ?? ""}
         </h1>
-        <p className="text-muted-foreground text-lg">
+        <p className="text-muted-foreground text-base md:text-lg">
           Elevate your skills today — continue your learning journey or explore
           new courses to level up your expertise.
         </p>
@@ -64,7 +64,7 @@ export default function Page() {
         <section>
           <Card className="overflow-hidden border-2 border-primary/10 bg-linear-to-br from-primary/5 to-transparent">
             <div className="grid md:grid-cols-3 gap-6">
-              <div className="md:col-span-2 p-6 space-y-6">
+              <div className="md:col-span-2 p-4 md:p-6 space-y-4 md:space-y-6">
                 <div className="space-y-2">
                   <Badge
                     variant="secondary"
@@ -73,7 +73,9 @@ export default function Page() {
                     CONTINUE LEARNING
                   </Badge>
 
-                  <h2 className="text-2xl font-bold">{continueCourse.title}</h2>
+                  <h2 className="text-xl md:text-2xl font-bold">
+                    {continueCourse.title}
+                  </h2>
                 </div>
 
                 <div className="space-y-3">
@@ -93,7 +95,7 @@ export default function Page() {
                 </Button>
               </div>
 
-              <div className="hidden md:block relative min-h-40 ">
+              <div className="hidden md:block relative min-h-40">
                 <Image
                   src={
                     continueCourse.thumbnailUrl ||
@@ -113,10 +115,10 @@ export default function Page() {
       <section className="space-y-4">
         <div className="space-y-6">
           {/* Header */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-semibold">Courses</h2>
-              <span className="inline-flex items-center justify-center px-2 py-1 text-sm font-medium  rounded-full">
+              <h2 className="text-xl md:text-2xl font-semibold">Courses</h2>
+              <span className="inline-flex items-center justify-center px-2 py-1 text-sm font-medium rounded-full">
                 {courses.length}
               </span>
             </div>
@@ -140,12 +142,57 @@ export default function Page() {
 export function CourseCarousel({ courses }: { courses: Course[] }) {
   return (
     <div className="space-y-4">
-      <ScrollArea className="w-full">
-        <div className="flex gap-6 pb-4">
+      <div className="block lg:hidden">
+        <ScrollArea className="h-125 w-full">
+          <div className="flex flex-col gap-4">
+            {courses.map((course) => (
+              <div key={course.id} className="w-full">
+                <Card className="flex flex-col overflow-hidden hover:shadow-md transition">
+                  <div className="relative aspect-video w-full">
+                    <Image
+                      src={
+                        course.thumbnailUrl ||
+                        "/images/thumbnail_placeholder.jpeg"
+                      }
+                      alt={course.title}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+
+                  <CardContent className="p-3 space-y-2">
+                    <h3 className="text-sm font-semibold line-clamp-2">
+                      {course.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground line-clamp-2">
+                      {course.description}
+                    </p>
+                  </CardContent>
+
+                  <CardFooter className="mt-auto p-3 pt-0">
+                    <Link
+                      href={`/learn/catalog/${course.slug}`}
+                      className="w-full"
+                    >
+                      <Button className="w-full text-sm" size="sm">
+                        Enroll Now
+                      </Button>
+                    </Link>
+                  </CardFooter>
+                </Card>
+              </div>
+            ))}
+          </div>
+          <ScrollBar orientation="vertical" />
+        </ScrollArea>
+      </div>
+
+      <div className="hidden lg:block w-full overflow-x-auto">
+        <div className="flex gap-6 pb-4 min-w-min">
           {courses.map((course) => (
             <div
               key={course.id}
-              className="flex-none w-[85%] sm:w-[60%] md:w-[45%] lg:w-[32%] xl:w-[28%]"
+              className="flex-none w-70 md:w-75 lg:w-[320px]"
             >
               <Card className="h-full flex flex-col overflow-hidden hover:shadow-md transition">
                 <div className="relative aspect-video w-full">
@@ -181,8 +228,7 @@ export function CourseCarousel({ courses }: { courses: Course[] }) {
             </div>
           ))}
         </div>
-        <ScrollBar orientation="horizontal" hidden />
-      </ScrollArea>
+      </div>
     </div>
   );
 }

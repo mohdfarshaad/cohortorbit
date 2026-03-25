@@ -1,6 +1,7 @@
 "use client";
 
 import { AppSidebar } from "@/components/AppSidebar";
+import Footer from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 
@@ -15,6 +16,7 @@ export default function InstructorLayout({
       <main className="flex h-screen w-full flex-col px-4">
         <Navbar />
         {children}
+        <Footer />
       </main>
     </SidebarProvider>
   );

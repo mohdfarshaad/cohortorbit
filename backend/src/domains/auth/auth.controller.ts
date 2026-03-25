@@ -10,10 +10,10 @@ const isProd = process.env.NODE_ENV === "production";
 
 const baseCookieOptions: CookieOptions = {
   httpOnly: true,
-  secure: true,
-  sameSite: 'none',
-  domain: '.cohortorbit.zyverce.com',
-  path: '/',
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax",
+  path: "/",
+  domain: isProd ? ".cohortorbit.zyverce.com" : undefined,
 };
 
 const cookieOptions = {
@@ -101,8 +101,8 @@ class AuthController {
         }
       }
 
-     res.clearCookie("accessToken", cookieOptions);
-     res.clearCookie("refreshToken", refreshCookieOptions);
+      res.clearCookie("accessToken", cookieOptions);
+      res.clearCookie("refreshToken", refreshCookieOptions);
 
       return res.json(new ApiResponse(200, {}, "Logged out successfully"));
     } catch (error) {

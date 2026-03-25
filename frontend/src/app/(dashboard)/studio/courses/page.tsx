@@ -31,13 +31,15 @@ export default function InstructorCoursesPage() {
   return (
     <div className="p-6 space-y-8">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-semibold">Your Courses</h1>
-        <div className="w-xl">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="text-xl sm:text-2xl font-semibold">Your Courses</h1>
+
+        <div className="w-full sm:max-w-md">
           <Searchbar />
         </div>
-        <Link href="/instructor/courses/new">
-          <Button>
+
+        <Link href="/instructor/courses/new" className="w-full sm:w-auto">
+          <Button className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Create Course
           </Button>

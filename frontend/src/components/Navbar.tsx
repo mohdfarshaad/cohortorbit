@@ -32,9 +32,9 @@ export function Navbar() {
   const isStudent = user.role === Role.STUDENT;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background  backdrop-blur">
-      <div className="flex h-16 items-center justify-between px-6">
-        <div className="flex items-center gap-4">
+    <header className="sticky top-0 z-40 w-full border-b bg-background backdrop-blur px-4 md:px-6">
+      <div className="flex h-16 items-center justify-between gap-2">
+        <div className="flex items-center gap-2 md:gap-4 min-w-0">
           {isInstructor ? (
             <>
               <SidebarTrigger />
@@ -44,24 +44,25 @@ export function Navbar() {
           ) : (
             <Link
               href="/learn"
-              className="text-lg font-semibold tracking-tight"
+              className="text-lg font-semibold tracking-tight whitespace-nowrap"
             >
               Cohort Orbit
             </Link>
           )}
         </div>
-        <div className="flex items-center gap-4">
+
+        <div className="flex flex-wrap items-center justify-end gap-2 md:gap-4">
           {isStudent && (
-            <div className="flex gap-3">
+            <div className="flex gap-2 sm:gap-3">
               <Link
                 href="/learn/catalog"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition"
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition whitespace-nowrap"
               >
                 Browse
               </Link>
               <Link
                 href="/learn/courses"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition"
+                className="text-sm font-medium text-muted-foreground hover:text-foreground transition whitespace-nowrap"
               >
                 My Courses
               </Link>
@@ -146,11 +147,10 @@ export function Navbar() {
 
 export function NavbarSkeleton() {
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-background">
-      <div className="flex h-16 items-center justify-between px-6">
+    <header className="sticky top-0 z-40 w-full border-b bg-background px-4 md:px-6">
+      <div className="flex h-16 items-center justify-between gap-2">
         <Skeleton className="h-6 w-28" />
-
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 md:gap-4">
           <Skeleton className="h-8 w-8 rounded-full" />
           <Skeleton className="h-8 w-20 hidden md:block" />
         </div>

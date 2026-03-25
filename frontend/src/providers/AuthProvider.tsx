@@ -117,28 +117,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // --- Login ---
-  const login = async (data: LoginDTO) => {
-    setError(null);
-    const res = await AuthAPI.login(data);
-    if (!res) {
-      setError("Login failed");
-      throw new Error("Login failed");
-    }
+const login = async (data: LoginDTO) => {
+  setError(null);
+  const res = await AuthAPI.login(data);
+  console.log('Login API response:', res); 
+  if (!res) {
+    setError("Login failed");
+    throw new Error("Login failed");
+  }
 
-    const userRes = await AuthAPI.me();
-    if (!userRes) {
-      throw new Error("Failed to fetch user");
-    }
-    
-    setUser(userRes.data);
+  const userRes = await AuthAPI.me();
+  console.log('Me API response:', userRes); 
+  if (!userRes) {
+    throw new Error("Failed to fetch user");
+  }
 
-    if (userRes.data.role === Role.INSTRUCTOR) {
-      router.replace("/studio");
-    } else {
-      router.replace("/learn");
-    }
-  };
+  console.log('User data:', userRes.data); 
+  setUser(userRes.data);
 
+  console.log('Role:', userRes.data.role); 
+  if (userRes.data.role === Role.INSTRUCTOR) {
+    console.log('Redirecting to /studio'); 
+    router.replace("/studio");
+  } else {
+    console.log('Redirecting to /learn'); 
+    router.replace("/learn");
+  }
+};
   const value = {
     user,
     loading,

@@ -56,9 +56,17 @@ export default function RegisterPage() {
             </div>
           </motion.div>
         </div>
-
-        {/* Decorative Grid */}
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
+      </div>
+      <div className="flex items-center justify-center lg:hidden mb-6">
+        <Link
+          href="/landing"
+          className="flex items-center gap-2 font-bold text-xl"
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl">
+            <Zap className="h-5 w-5 fill-current" />
+          </div>
+          Cohort Orbit
+        </Link>
       </div>
 
       {/* Right Side: Login Form */}

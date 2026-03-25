@@ -101,8 +101,8 @@ class AuthController {
         }
       }
 
-      res.clearCookie("accessToken");
-      res.clearCookie("refreshToken");
+     res.clearCookie("accessToken", cookieOptions);
+     res.clearCookie("refreshToken", refreshCookieOptions);
 
       return res.json(new ApiResponse(200, {}, "Logged out successfully"));
     } catch (error) {

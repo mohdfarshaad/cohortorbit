@@ -13,9 +13,11 @@ export default function InstructorLayout({
   return (
     <SidebarProvider>
       <AppSidebar />
-      <main className="flex h-screen w-full flex-col px-4">
+      <main className="flex min-h-screen w-full flex-col px-4">
         <Navbar />
-        {children}
+        <div className="flex-1">
+          {children}
+        </div>
         <Footer />
       </main>
     </SidebarProvider>

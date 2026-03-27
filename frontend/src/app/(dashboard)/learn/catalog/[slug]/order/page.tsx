@@ -46,7 +46,7 @@ export default function OrdersPage() {
   }, [fetchCourseBySlug, slug, fetchProfile, getBillingAddress]);
 
   if (!course || !profile) {
-    return <div>Please select a course</div>;
+    return <OrderSkeleton/>;
   }
 
   const handleCreateOrder = async () => {
@@ -55,7 +55,7 @@ export default function OrdersPage() {
       return;
     }
 
-    if (!course || !profile) <OrderSkeleton />;
+    if (!course || !profile) return;
 
     setSubmitting(true);
 

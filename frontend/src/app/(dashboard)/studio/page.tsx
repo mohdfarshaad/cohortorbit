@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import useCourses from "@/hooks/useCourses";
 import useEnrollment from "@/hooks/useEnrollment";
+import { NavbarSkeleton } from "@/components/Navbar";
+import DashboardSkeleton from "@/components/DashboardSkelton";
 
 interface StatCardProps {
   label: string;
@@ -107,7 +109,7 @@ export default function InstructorPage() {
   }, [courses]);
 
   if (coursesLoading || studentsLoading) {
-    return <div className="p-8">Loading dashboard...</div>;
+    return <DashboardSkeleton />;
   }
 
   return (

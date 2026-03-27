@@ -30,6 +30,7 @@ import {
 
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { SettingsSkeleton } from "../../studio/settings/page";
 
 function SettingsPage() {
   const {
@@ -184,15 +185,8 @@ function SettingsPage() {
       .slice(0, 2);
   };
 
-  if (!profile) {
-    return (
-      <div className="space-y-4 animate-pulse">
-        <div className="h-6 w-1/3 bg-gray-200 rounded" />
-        <div className="h-10 w-full bg-gray-200 rounded" />
-        <div className="h-10 w-full bg-gray-200 rounded" />
-        <div className="h-10 w-full bg-gray-200 rounded" />
-      </div>
-    );
+  if (loading || !profile) {
+    return <SettingsSkeleton />;
   }
 
   return (

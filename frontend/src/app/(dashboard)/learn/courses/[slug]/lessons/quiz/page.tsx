@@ -23,8 +23,9 @@ function QuizPage() {
   const slug = String(param.slug);
   const router = useRouter();
 
-  const { course, fetchCourseBySlug } = useCourses();
+  const { loading: courseLoading, course, fetchCourseBySlug } = useCourses();
   const {
+    loading: quizLoading,
     courseQuiz,
     getQuizByCourse,
     submitQuizAttempt,
@@ -81,6 +82,12 @@ function QuizPage() {
       });
     }
   };
+
+  const loading = courseLoading || quizLoading;
+
+  if (loading || !course) {
+    <QuizSkeleton />;
+  }
 
   if (!courseQuiz.length) {
     return (
@@ -289,3 +296,28 @@ function QuizPage() {
 }
 
 export default QuizPage;
+
+export function QuizSkeleton() {
+  return (
+    <div className="max-w-xl mx-auto mt-10 p-4 animate-pulse">
+      <Card>
+        <CardHeader>
+          <div className="h-4 w-32 bg-muted rounded mb-2" />
+          <div className="h-1.5 w-full bg-muted rounded" />
+        </CardHeader>
+
+        <CardContent className="space-y-6">
+          <div className="h-6 w-3/4 bg-muted rounded" />
+
+          <div className="space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="h-12 w-full bg-muted rounded-xl" />
+            ))}
+          </div>
+
+          <div className="h-12 w-full bg-muted rounded" />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

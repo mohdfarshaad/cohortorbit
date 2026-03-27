@@ -68,14 +68,7 @@ export default function CoursePlayerPage() {
   };
 
   if (loading || !currentLesson) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">Loading course...</p>
-        </div>
-      </div>
-    );
+    return <CoursePlayerSkeleton />;
   }
 
   return (
@@ -186,6 +179,47 @@ export default function CoursePlayerPage() {
             </div>
           </ScrollArea>
         </aside>
+      </div>
+    </div>
+  );
+}
+
+export function CoursePlayerSkeleton() {
+  return (
+    <div className="flex flex-col min-h-screen animate-pulse">
+      {/* Header */}
+      <div className="h-14 border-b flex items-center px-4">
+        <div className="h-8 w-32 bg-muted rounded" />
+      </div>
+
+      <div className="flex flex-col lg:flex-row flex-1">
+        {/* Main */}
+        <div className="flex-1 p-4 space-y-6">
+          {/* Video */}
+          <div className="aspect-video bg-muted rounded-xl" />
+
+          {/* Title */}
+          <div className="space-y-2">
+            <div className="h-6 w-2/3 bg-muted rounded" />
+            <div className="h-4 w-full bg-muted rounded" />
+          </div>
+
+          {/* Button */}
+          <div className="h-12 w-48 bg-muted rounded" />
+
+          {/* Progress */}
+          <div className="space-y-2">
+            <div className="h-4 w-40 bg-muted rounded" />
+            <div className="h-2 w-full bg-muted rounded" />
+          </div>
+        </div>
+
+        {/* Sidebar */}
+        <div className="w-full lg:w-80 border-l p-4 space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-10 w-full bg-muted rounded" />
+          ))}
+        </div>
       </div>
     </div>
   );

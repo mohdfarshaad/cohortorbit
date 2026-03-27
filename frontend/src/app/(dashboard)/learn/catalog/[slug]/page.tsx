@@ -12,7 +12,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { Course } from "@/lib/types/course.types";
-
+import CourseViewSkeleton from "@/components/CourseViewSkelton";
 
 export default function CatalogDetailPage() {
   const params = useParams();
@@ -32,7 +32,7 @@ export default function CatalogDetailPage() {
     }
   }, [course?.id, fetchLessonsByCourseId]);
 
-  if (!course) return null;
+  if (!course) return <CourseViewSkeleton />;
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-3 md:py-6">

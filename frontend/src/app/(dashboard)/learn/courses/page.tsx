@@ -7,12 +7,13 @@ import { useAuth } from "@/providers/AuthProvider";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
+import { CoursesSkeleton } from "@/components/CoursesSkelton";
 
 export default function Page() {
   const { user } = useAuth();
   const studentId = user?.id;
 
-  const { enrolledCourses, getStudentCourses } = useEnrollment();
+  const { loading, enrolledCourses, getStudentCourses } = useEnrollment();
 
   useEffect(() => {
     if (studentId) {
@@ -21,6 +22,10 @@ export default function Page() {
   }, [studentId, getStudentCourses]);
 
   const hasCourses = enrolledCourses && enrolledCourses.length > 0;
+
+  if (!enrolledCourses || loading) {
+    <CoursesSkeleton />;
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">

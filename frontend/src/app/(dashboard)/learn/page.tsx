@@ -1,5 +1,6 @@
 "use client";
 
+import LearnPageSkeleton from "@/components/LearnPageSkelton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -16,7 +17,8 @@ import Link from "next/link";
 import { useEffect } from "react";
 
 export default function Page() {
-  const { courses, course, fetchCourseById, fetchAllCourses } = useCourses();
+  const { loading, courses, course, fetchCourseById, fetchAllCourses } =
+    useCourses();
   const { isCourseEnrolled, getStudentCourses } = useEnrollment();
   const { user } = useAuth();
   const { continueCourseId, progress, fetchProgress, fetchContinueCourse } =
@@ -35,8 +37,8 @@ export default function Page() {
     }
   }, [continueCourseId, fetchProgress, fetchCourseById, fetchContinueCourse]);
 
-  if (!courses) {
-    return <div>No Course Found</div>;
+  if (!courses || loading) {
+    return <LearnPageSkeleton />;
   }
 
   const continueCourse = course;

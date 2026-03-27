@@ -7,9 +7,10 @@ import useCourses from "@/hooks/useCourses";
 import Image from "next/image";
 import CourseCard from "@/components/course/CourseCard";
 import useEnrollment from "@/hooks/useEnrollment";
+import { CoursesSkeleton } from "@/components/CoursesSkelton";
 
 function CourseCataloguePage() {
-  const { courses, fetchAllCourses } = useCourses();
+  const { loading, courses, fetchAllCourses } = useCourses();
   const [search, setSearch] = useState("");
   const { isCourseEnrolled, getStudentCourses } = useEnrollment();
 
@@ -31,6 +32,10 @@ function CourseCataloguePage() {
         .includes(search.toLowerCase()),
     );
   }, [unEnrolledCourses, search]);
+
+  if (!courses || loading) {
+    <CoursesSkeleton />;
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-2 space-y-8">

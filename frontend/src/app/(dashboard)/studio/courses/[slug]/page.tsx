@@ -259,12 +259,7 @@ function CourseDetailPage() {
   };
 
   if (courseLoading) {
-    return (
-      <div className="container mx-auto max-w-6xl px-4 py-8">
-        <Skeleton className="h-8 w-32 mb-6" />
-        <Skeleton className="h-64 w-full" />
-      </div>
-    );
+    return <CourseDetailSkeleton />;
   }
 
   if (!course) {
@@ -591,3 +586,116 @@ function CourseDetailPage() {
 }
 
 export default CourseDetailPage;
+
+function LessonItemSkeleton() {
+  return (
+    <div className="border rounded-lg p-4 space-y-3">
+      <div className="h-5 w-1/2 bg-muted rounded" />
+      <div className="h-4 w-full bg-muted rounded" />
+
+      <div className="flex gap-2">
+        <div className="h-8 w-28 bg-muted rounded" />
+        <div className="h-8 w-16 bg-muted rounded" />
+        <div className="h-8 w-16 bg-muted rounded" />
+      </div>
+    </div>
+  );
+}
+
+function QuizItemSkeleton() {
+  return (
+    <Card>
+      <CardContent className="p-4 space-y-3">
+        <div className="h-5 w-3/4 bg-muted rounded" />
+
+        <div className="space-y-2">
+          <div className="h-4 w-full bg-muted rounded" />
+          <div className="h-4 w-full bg-muted rounded" />
+          <div className="h-4 w-full bg-muted rounded" />
+        </div>
+
+        <div className="flex gap-2 pt-2">
+          <div className="h-8 w-16 bg-muted rounded" />
+          <div className="h-8 w-16 bg-muted rounded" />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function CourseDetailSkeleton() {
+  return (
+    <div className="container mx-auto max-w-6xl px-4 py-6 space-y-6 animate-pulse">
+      {/* Back Button */}
+      <div className="h-8 w-40 bg-muted rounded" />
+
+      {/* Course Overview */}
+      <Card className="overflow-hidden">
+        <div className="flex flex-col md:flex-row">
+          {/* Image */}
+          <div className="w-full md:w-80 h-48 bg-muted" />
+
+          {/* Content */}
+          <div className="flex-1 p-6 space-y-4">
+            <div className="flex justify-between">
+              <div className="space-y-2 w-full">
+                <div className="h-6 w-2/3 bg-muted rounded" />
+                <div className="h-4 w-full bg-muted rounded" />
+                <div className="h-4 w-5/6 bg-muted rounded" />
+              </div>
+
+              <div className="h-6 w-20 bg-muted rounded" />
+            </div>
+
+            <div className="h-4 w-32 bg-muted rounded" />
+            <div className="h-4 w-24 bg-muted rounded" />
+          </div>
+        </div>
+      </Card>
+
+      {/* Actions */}
+      <Card>
+        <CardContent className="flex flex-wrap justify-between gap-4 p-4">
+          <div className="flex gap-3">
+            <div className="h-10 w-32 bg-muted rounded" />
+            <div className="h-10 w-32 bg-muted rounded" />
+            <div className="h-10 w-32 bg-muted rounded" />
+          </div>
+
+          <div className="flex gap-3">
+            <div className="h-8 w-20 bg-muted rounded" />
+            <div className="h-10 w-28 bg-muted rounded" />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Lessons Section */}
+      <div className="space-y-3">
+        <div className="flex justify-between items-center">
+          <div className="h-6 w-32 bg-muted rounded" />
+          <div className="h-4 w-20 bg-muted rounded" />
+        </div>
+
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <LessonItemSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+
+      {/* Quiz Section */}
+      <div className="space-y-3">
+        <div className="flex justify-between items-center">
+          <div className="h-6 w-24 bg-muted rounded" />
+          <div className="h-4 w-20 bg-muted rounded" />
+        </div>
+
+        <div className="space-y-3">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <QuizItemSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

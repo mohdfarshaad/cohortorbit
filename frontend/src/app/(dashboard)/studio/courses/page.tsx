@@ -10,6 +10,7 @@ import Image from "next/image";
 import { Searchbar } from "@/components/Searchbar";
 import useCourses from "@/hooks/useCourses";
 import PublishBadge from "@/components/course/PublishBadge";
+import { CoursesSkeleton } from "@/components/CoursesSkelton";
 
 export default function InstructorCoursesPage() {
   const {
@@ -24,8 +25,8 @@ export default function InstructorCoursesPage() {
     fetchInstructorCourses();
   }, [fetchInstructorCourses]);
 
-  if (courseLoading) {
-    return <div className="p-6">Loading...</div>;
+  if (courseLoading || !courses) {
+    return <CoursesSkeleton />;
   }
 
   return (

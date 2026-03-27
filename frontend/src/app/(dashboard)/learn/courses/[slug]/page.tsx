@@ -17,6 +17,7 @@ import { CompactProgressCard } from "@/components/progress/CompactProgressCard";
 import useProgress from "@/hooks/useProgress";
 import { Course } from "@/lib/types/course.types";
 import { CourseProgress } from "@/lib/types/progress.types";
+import CourseViewSkeleton from "@/components/CourseViewSkelton";
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -41,7 +42,7 @@ export default function CourseDetailPage() {
     }
   }, [course?.id, fetchLessonsByCourseId, isCourseEnrolled, fetchProgress]);
 
-  if (!course) return null;
+  if (!course) return <CourseViewSkeleton />;
   const sortedLessons = [...lessons].sort((a, b) => a.order - b.order);
 
   return (

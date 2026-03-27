@@ -55,7 +55,7 @@ export default function OrdersPage() {
       return;
     }
 
-    if (!course || !profile) return;
+    if (!course || !profile) <OrderSkeleton />;
 
     setSubmitting(true);
 
@@ -274,6 +274,59 @@ export default function OrdersPage() {
         onOpenChange={setBillingModalOpen}
         loading={billingLoading}
       />
+    </div>
+  );
+}
+
+export function OrderSkeleton() {
+  return (
+    <div className="max-w-6xl mx-auto p-0 md:p-6 grid md:grid-cols-2 gap-6 md:gap-10 animate-pulse">
+      {/* LEFT */}
+      <div className="space-y-8">
+        <div className="h-8 w-48 bg-muted rounded" />
+
+        {/* Inputs */}
+        <div className="space-y-3">
+          <div className="h-5 w-32 bg-muted rounded" />
+          <div className="h-12 w-full bg-muted rounded" />
+          <div className="h-12 w-full bg-muted rounded" />
+          <div className="h-12 w-full bg-muted rounded" />
+        </div>
+
+        {/* Billing */}
+        <Card>
+          <CardHeader className="flex justify-between">
+            <div className="h-5 w-40 bg-muted rounded" />
+            <div className="h-8 w-16 bg-muted rounded" />
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <div className="h-4 w-32 bg-muted rounded" />
+            <div className="h-4 w-48 bg-muted rounded" />
+            <div className="h-4 w-40 bg-muted rounded" />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* RIGHT */}
+      <div className="border rounded-xl p-6 space-y-6">
+        <div className="h-6 w-40 bg-muted rounded" />
+
+        <div className="flex gap-4">
+          <div className="w-16 h-16 bg-muted rounded" />
+          <div className="space-y-2">
+            <div className="h-4 w-32 bg-muted rounded" />
+            <div className="h-4 w-40 bg-muted rounded" />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <div className="h-4 w-full bg-muted rounded" />
+          <div className="h-4 w-full bg-muted rounded" />
+          <div className="h-5 w-full bg-muted rounded" />
+        </div>
+
+        <div className="h-12 w-full bg-muted rounded" />
+      </div>
     </div>
   );
 }

@@ -114,6 +114,10 @@ function SettingsPage() {
       .slice(0, 2);
   };
 
+  if (loading || !profile) {
+    return <SettingsSkeleton />;
+  }
+
   return (
     <>
       <div className="min-h-screen p-4 md:p-8">
@@ -287,3 +291,79 @@ function SettingsPage() {
 }
 
 export default SettingsPage;
+
+export function SettingsSkeleton() {
+  return (
+    <div className="min-h-screen p-4 md:p-8 animate-pulse">
+      <div className="mx-auto max-w-7xl space-y-6">
+        {/* Header */}
+        <div className="space-y-2">
+          <div className="h-8 w-40 bg-muted rounded" />
+          <div className="h-4 w-72 bg-muted rounded" />
+        </div>
+
+        {/* Profile Summary */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+              {/* Avatar */}
+              <div className="h-24 w-24 rounded-full bg-muted" />
+
+              {/* Info */}
+              <div className="space-y-2">
+                <div className="h-6 w-40 bg-muted rounded" />
+                <div className="h-4 w-56 bg-muted rounded" />
+                <div className="h-5 w-32 bg-muted rounded mt-2" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Grid */}
+        <div className="grid gap-6 md:grid-cols-2">
+          {/* Profile Card */}
+          <Card>
+            <CardHeader className="flex flex-row justify-between items-center">
+              <div className="h-5 w-40 bg-muted rounded" />
+              <div className="h-8 w-16 bg-muted rounded" />
+            </CardHeader>
+
+            <CardContent className="space-y-3">
+              <div className="h-4 w-48 bg-muted rounded" />
+              <div className="h-4 w-56 bg-muted rounded" />
+              <div className="h-4 w-40 bg-muted rounded" />
+            </CardContent>
+          </Card>
+
+          {/* Security Card */}
+          <Card>
+            <CardHeader className="flex flex-row justify-between items-center">
+              <div className="h-5 w-32 bg-muted rounded" />
+              <div className="h-8 w-20 bg-muted rounded" />
+            </CardHeader>
+
+            <CardContent>
+              <div className="h-4 w-64 bg-muted rounded" />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Danger Zone */}
+        <Card>
+          <CardHeader>
+            <div className="h-5 w-40 bg-muted rounded" />
+          </CardHeader>
+
+          <CardContent className="flex justify-between items-center">
+            <div className="space-y-2">
+              <div className="h-4 w-32 bg-muted rounded" />
+              <div className="h-4 w-48 bg-muted rounded" />
+            </div>
+
+            <div className="h-10 w-32 bg-muted rounded" />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

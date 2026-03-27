@@ -26,7 +26,7 @@ export default function CreateCoursePage() {
 
       if (newCourse && newCourse.id) {
         toast.success("Course created successfully!");
-        router.push("/instructor/courses");
+        router.push("/studio/courses");
       } else {
         toast.error("Failed to create course.");
       }
@@ -39,7 +39,7 @@ export default function CreateCoursePage() {
   };
 
   const handleCancel = () => {
-    router.push("/instructor/courses");
+    router.push("/studio/courses");
   };
 
   return (

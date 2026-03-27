@@ -5,7 +5,7 @@ import { CourseFormSkeleton } from "@/components/course/CourseFormSkelton";
 import useCourses from "@/hooks/useCourses";
 import { UpdateCourseDTO } from "@/lib/schemas/course.schema";
 import { useParams, useRouter } from "next/navigation";
-import  { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 function CourseEditPage() {
@@ -70,7 +70,7 @@ function CourseEditPage() {
 
   const handleOnCancel = () => {
     if (!id) return;
-    router.push(`/instructor/courses/${slug}`);
+    router.push(`/studio/courses/${slug}`);
   };
 
   if (courseLoading) {

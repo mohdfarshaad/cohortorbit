@@ -16,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import useCourses from "@/hooks/useCourses";
 import useEnrollment from "@/hooks/useEnrollment";
-import { NavbarSkeleton } from "@/components/Navbar";
 import DashboardSkeleton from "@/components/DashboardSkelton";
 
 interface StatCardProps {
@@ -141,7 +140,7 @@ export default function InstructorPage() {
         <StatCard
           value={totalCourses.toString()}
           label="Total Courses"
-          onClick={() => router.push("instructor/courses")}
+          onClick={() => router.push("studio/courses")}
           Icon={BookOpen}
           description={`${draftCourses} draft courses`}
         />
@@ -149,7 +148,7 @@ export default function InstructorPage() {
         <StatCard
           value={totalStudents.toString()}
           label="Total Students"
-          onClick={() => router.push("instructor/students")}
+          onClick={() => router.push("studio/students")}
           Icon={Users}
           description="Across all your courses"
         />
@@ -170,7 +169,7 @@ export default function InstructorPage() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push("instructor/courses")}
+              onClick={() => router.push("studio/courses")}
             >
               View All <ArrowUpRight className="ml-2 h-4 w-4" />
             </Button>

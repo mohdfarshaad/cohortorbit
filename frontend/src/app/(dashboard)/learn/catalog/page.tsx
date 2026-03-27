@@ -33,7 +33,7 @@ function CourseCataloguePage() {
     );
   }, [unEnrolledCourses, search]);
 
-  if (!courses || loading) {
+  if (!filteredCourses || loading) {
     <CoursesSkeleton />;
   }
 

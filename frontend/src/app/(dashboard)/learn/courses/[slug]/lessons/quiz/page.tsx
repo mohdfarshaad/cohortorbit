@@ -85,7 +85,7 @@ function QuizPage() {
 
   const loading = courseLoading || quizLoading;
 
-  if (loading || !course) {
+  if (loading || !courseQuiz) {
     <QuizSkeleton />;
   }
 

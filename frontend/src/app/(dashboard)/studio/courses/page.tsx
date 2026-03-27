@@ -39,7 +39,7 @@ export default function InstructorCoursesPage() {
           <Searchbar />
         </div>
 
-        <Link href="/instructor/courses/new" className="w-full sm:w-auto">
+        <Link href="/studio/courses/new" className="w-full sm:w-auto">
           <Button className="w-full sm:w-auto">
             <Plus className="w-4 h-4 mr-2" />
             Create Course
@@ -102,7 +102,7 @@ export default function InstructorCoursesPage() {
           <p className="text-muted-foreground">
             Create your first course to get started.
           </p>
-          <Link href="/instructor/courses/new">
+          <Link href="/studio/courses/new">
             <Button>
               <Plus className="w-4 h-4 mr-2" />
               Create Course

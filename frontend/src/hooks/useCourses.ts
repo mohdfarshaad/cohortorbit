@@ -126,10 +126,7 @@ function useCourses() {
     async (courseId: string, isPublished: boolean) => {
       const res = await run<ApiResponse<Course>>(() =>
         CourseAPI.publishCourse(courseId, isPublished),
-      );
-
-      console.log("Publish Res:", res);
-      
+      );      
 
       if (!res) return null;
 

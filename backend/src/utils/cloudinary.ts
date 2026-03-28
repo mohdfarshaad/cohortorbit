@@ -7,20 +7,36 @@ export async function uploadOnCloudinary(
   uploadFilePath: string | undefined,
   resourceType: ResourceType,
 ) {
-  try {
-    if (!uploadFilePath) return "Local file path is not found";
+  if (!uploadFilePath) {
+    throw new Error("Local file path is required");
+  }
 
+  try {
     const response = await cloudinary.uploader.upload(uploadFilePath, {
       resource_type: resourceType,
     });
 
-    if (!response) {
-      return null;
-    }
-    fs.unlinkSync(uploadFilePath);
+    fs.unlink(uploadFilePath, (err) => {
+      if (err) {
+        console.warn(
+          `Failed to delete temp file ${uploadFilePath}:`,
+          err.message,
+        );
+      }
+    });
+
     return response;
   } catch (error) {
-    console.error("Cloudinary upload failed", error);
+    fs.unlink(uploadFilePath, (err) => {
+      if (err) {
+        console.warn(
+          `Failed to delete temp file after error ${uploadFilePath}:`,
+          err.message,
+        );
+      }
+    });
+
+    console.error("Cloudinary upload failed:", error);
     throw error;
   }
 }

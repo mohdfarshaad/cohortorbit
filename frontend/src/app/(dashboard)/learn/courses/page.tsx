@@ -23,7 +23,7 @@ export default function Page() {
 
   const hasCourses = enrolledCourses && enrolledCourses.length > 0;
 
-  if (!enrolledCourses || loading) {
+  if (loading) {
     <CoursesSkeleton />;
   }
 

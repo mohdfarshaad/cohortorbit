@@ -24,6 +24,8 @@ import { Role } from "@/lib/types/user.types";
 export function Navbar() {
   const { loading, user, logout } = useAuth();
 
+  console.log(user);
+
   if (!user || loading) {
     return <NavbarSkeleton />;
   }

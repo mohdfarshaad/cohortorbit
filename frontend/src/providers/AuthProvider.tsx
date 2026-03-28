@@ -52,7 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-
   const fetchUser = useCallback(
     async (skipLoading = false) => {
       if (typeof window !== "undefined") {
@@ -67,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       try {
         const userData = await AuthAPI.me();
+
         if (!isMounted.current) return;
 
         if (userData?.data) {
@@ -108,7 +108,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error("Failed to fetch user");
     }
 
-
     setUser(userRes.data);
     if (userRes.data.role === Role.INSTRUCTOR) {
       router.replace("/studio");
@@ -118,29 +117,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // --- Login ---
-const login = async (data: LoginDTO) => {
-  setError(null);
-  const res = await AuthAPI.login(data);
+  const login = async (data: LoginDTO) => {
+    setError(null);
+    const res = await AuthAPI.login(data);
 
-  if (!res) {
-    setError("Login failed");
-    throw new Error("Login failed");
-  }
+    if (!res) {
+      setError("Login failed");
+      throw new Error("Login failed");
+    }
 
-  const userRes = await AuthAPI.me();
-  
-  if (!userRes) {
-    throw new Error("Failed to fetch user");
-  }
+    const userRes = await AuthAPI.me();
 
-  setUser(userRes.data);
+    if (!userRes) {
+      throw new Error("Failed to fetch user");
+    }
 
-  if (userRes.data.role === Role.INSTRUCTOR) {
-    router.replace("/studio");
-  } else {
-    router.replace("/learn");
-  }
-};
+    setUser(userRes.data);
+
+    if (userRes.data.role === Role.INSTRUCTOR) {
+      router.replace("/studio");
+    } else {
+      router.replace("/learn");
+    }
+  };
   const value = {
     user,
     loading,

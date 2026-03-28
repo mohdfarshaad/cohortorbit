@@ -53,8 +53,16 @@ export async function http<T>(
   return res.json() as Promise<T>;
 }
 
-function handleAuthFailure() {
+async function handleAuthFailure() {
   if (typeof window !== "undefined") {
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch (err) {
+      console.error("Logout call failed:", err);
+    }
     window.location.href = "/login";
   }
 }

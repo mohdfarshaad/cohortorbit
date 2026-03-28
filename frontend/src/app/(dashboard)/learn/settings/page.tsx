@@ -392,8 +392,9 @@ function SettingsPage() {
               </CardContent>
             </Card>
           </div>
+
           {/* Theme */}
-          <Card className="mb-6">
+          <Card className="mt-6">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-base">Appearance</CardTitle>

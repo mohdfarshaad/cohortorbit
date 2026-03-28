@@ -22,8 +22,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Breadcrumbs />
         </div>
       )}
-
-      <main className="flex-1 p-8 pt-0 ">{children}</main>
+      <main className="flex-1 p-4 sm:p-8 pt-0">
+  {children}
+</main>
       <Footer />
     </div>
   );

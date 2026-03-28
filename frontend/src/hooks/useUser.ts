@@ -49,8 +49,6 @@ function useUser() {
 
   const uploadAvatar = useCallback(
     async (formData: FormData) => {
-      console.log("hook Form Data", formData.has("avatar"));
-
       const res = await run<ApiResponse<string>>(() =>
         UserAPI.uploadAvatar(formData),
       );

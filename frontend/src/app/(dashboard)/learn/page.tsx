@@ -143,7 +143,7 @@ export default function Page() {
 
 export function CourseCarousel({ courses }: { courses: Course[] }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 ">
       <div className="block lg:hidden">
         <ScrollArea className="h-125 w-full">
           <div className="flex flex-col gap-4">

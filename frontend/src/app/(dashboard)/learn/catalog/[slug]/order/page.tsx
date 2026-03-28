@@ -1,10 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import useEnrollment from "@/hooks/useEnrollment";
 import useCourses from "@/hooks/useCourses";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CreditCard } from "lucide-react";
@@ -13,7 +13,6 @@ import BillingModal from "@/components/settings/BillingModal";
 import { toast } from "sonner";
 import useUser from "@/hooks/useUser";
 import useOrder from "@/hooks/useOrders";
-import { PaymentStatus } from "@/lib/types/order.types";
 import { CreateBillingDTO } from "@/lib/schemas/order.schema";
 
 const loadRazorpayScript = (): Promise<boolean> => {
@@ -84,9 +83,8 @@ export default function OrdersPage() {
       return;
     }
 
-    const { razorpayOrder, order } = result;
+    const { razorpayOrder } = result;
 
-    // 2. Ensure Razorpay script is loaded
     const scriptLoaded = await loadRazorpayScript();
     if (!scriptLoaded) {
       toast.error("Payment gateway could not be loaded. Please try again.");
@@ -94,12 +92,11 @@ export default function OrdersPage() {
       return;
     }
 
-    // 3. Configure Razorpay checkout
     const options = {
       key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-      amount: razorpayOrder.amount, // already in paise
+      amount: razorpayOrder.amount,
       currency: razorpayOrder.currency,
-      name: "Your Company Name",
+      name: "Cohort Orbit",
       description: `Enrollment for ${course.title}`,
       order_id: razorpayOrder.id,
       handler: async (response: any) => {
@@ -174,19 +171,19 @@ export default function OrdersPage() {
           <h2 className="font-semibold">Basic Details</h2>
 
           <input
-            value={profile?.fullName}
+            value={profile?.fullName || ""}
             readOnly
             className="border p-3 rounded w-full"
           />
 
           <input
-            value={profile?.email}
+            value={profile?.email || ""}
             readOnly
             className="border p-3 rounded w-full"
           />
 
           <input
-            value={profile?.phone}
+            value={profile?.phone || ""}
             readOnly
             className="border p-3 rounded w-full"
           />

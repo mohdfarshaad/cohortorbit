@@ -50,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         router.replace("/login");
       }
     }
-  }, []);
+  }, [router]);
 
   const fetchUser = useCallback(
     async (skipLoading = false) => {

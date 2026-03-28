@@ -82,7 +82,6 @@ function CourseEditPage() {
     return <CourseFormSkeleton />;
   }
 
-  console.log(course);
 
   if (!course) {
     return <div className="p-6">Course not found.</div>;

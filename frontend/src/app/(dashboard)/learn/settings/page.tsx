@@ -31,6 +31,7 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SettingsSkeleton } from "../../studio/settings/page";
+import { ModeToggle } from "@/components/ModeToggle";
 
 function SettingsPage() {
   const {
@@ -281,7 +282,6 @@ function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
-
             {/* Security */}
             <Card>
               <CardHeader className="flex flex-row justify-between items-center">
@@ -385,13 +385,32 @@ function SettingsPage() {
                       className="flex justify-between text-sm"
                     >
                       <span>{order?.course?.title}</span>
-                      <Badge variant="secondary">${order.price}</Badge>
+                      <Badge variant="secondary">₹{order.price}</Badge>
                     </div>
                   ))
                 )}
               </CardContent>
             </Card>
           </div>
+          {/* Theme */}
+          <Card className="mb-6">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-base">Appearance</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Customize how the interface looks on your device
+                </p>
+              </div>
+
+              <ModeToggle />
+            </CardHeader>
+
+            <CardContent className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                Toggle between light and dark mode
+              </span>
+            </CardContent>
+          </Card>
 
           {/* Danger Zone */}
           <Card className="mt-6 border-red-200">
@@ -414,6 +433,49 @@ function SettingsPage() {
               <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
                 Delete Account
               </Button>
+            </CardContent>
+          </Card>
+
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle>Legal</CardTitle>
+            </CardHeader>
+
+            <CardContent className="flex flex-col gap-2 text-sm">
+              <a
+                href="#"
+                className="text-muted-foreground hover:text-foreground transition"
+              >
+                Refund Policy
+              </a>
+
+              <a
+                href="#"
+                className="text-muted-foreground hover:text-foreground transition"
+              >
+                Terms & Conditions
+              </a>
+
+              <a
+                href="#"
+                className="text-muted-foreground hover:text-foreground transition"
+              >
+                Privacy Policy
+              </a>
+
+              <a
+                href="#"
+                className="text-muted-foreground hover:text-foreground transition"
+              >
+                Shipping & Delivery
+              </a>
+
+              <a
+                href="#"
+                className="text-muted-foreground hover:text-foreground transition"
+              >
+                Contact Us
+              </a>
             </CardContent>
           </Card>
         </div>

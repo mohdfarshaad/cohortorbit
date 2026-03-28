@@ -50,15 +50,26 @@ export default function Page() {
   return (
     <div className="max-w-6xl mx-auto p-4 md:p-6 space-y-8 md:space-y-10">
       {/* Banner */}
-      <header className="rounded-xl bg-primary/5 border border-primary/10 p-4 md:p-6 flex flex-col gap-2">
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-          Welcome {user?.fullName.split(" ")[0]}{" "}
-          {user?.fullName.split(" ")[1] ?? ""}
-        </h1>
-        <p className="text-muted-foreground text-base md:text-lg">
-          Elevate your skills today — continue your learning journey or explore
-          new courses to level up your expertise.
-        </p>
+      <header className="relative overflow-hidden rounded-2xl border bg-linear-to-br from-primary/10 via-background to-background p-5 md:p-8 flex flex-col gap-3 shadow-sm">
+        {/* Subtle background accent */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(var(--primary),0.15),transparent_60%)] pointer-events-none" />
+
+        {/* Content */}
+        <div className="relative z-10 flex flex-col gap-2">
+          <h1 className="text-2xl md:text-3xl font-semibold tracking-tight leading-tight">
+            Welcome back,{" "}
+            <span className="text-primary">
+              {user?.fullName
+                ? user.fullName.split(" ").slice(0, 2).join(" ")
+                : "Learner"}
+            </span>
+          </h1>
+
+          <p className="text-muted-foreground text-sm md:text-base max-w-2xl">
+            Continue building your expertise. Pick up where you left off or
+            discover new courses to stay ahead.
+          </p>
+        </div>
       </header>
 
       {/* Continue Learning */}

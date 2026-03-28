@@ -15,14 +15,21 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ModeToggle } from "./ModeToggle";
 import { useAuth } from "@/providers/AuthProvider";
 import Breadcrumbs from "./Breadcrumps";
 import Link from "next/link";
 import { Role } from "@/lib/types/user.types";
+import { usePathname } from "next/navigation";
 
 export function Navbar() {
   const { loading, user, logout } = useAuth();
+
+  const pathname = usePathname();
+
+  const navLinks = [
+    { label: "Browse", href: "/learn/catalog" },
+    { label: "My Learning", href: "/learn/courses" },
+  ];
 
   if (!user || loading) {
     return <NavbarSkeleton />;
@@ -62,22 +69,27 @@ export function Navbar() {
 
         <div className="flex flex-wrap items-center justify-end gap-2 md:gap-4">
           {isStudent && (
-            <div className="flex gap-2 sm:gap-3">
-              <Link
-                href="/learn/catalog"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition whitespace-nowrap"
-              >
-                Browse
-              </Link>
-              <Link
-                href="/learn/courses"
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition whitespace-nowrap"
-              >
-                My Courses
-              </Link>
+            <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto scrollbar-none">
+              {navLinks.map((link) => {
+                const isActive = pathname.startsWith(link.href);
+
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`px-3 py-1.5 text-sm rounded-md font-medium transition whitespace-nowrap
+  ${
+    isActive
+      ? "bg-accent text-accent-foreground border border-border"
+      : "text-muted-foreground hover:text-black hover:bg-accent"
+  }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
             </div>
           )}
-          <ModeToggle />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

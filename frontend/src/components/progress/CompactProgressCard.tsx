@@ -1,7 +1,6 @@
 import { Course } from "@/lib/types/course.types";
 import { Card } from "../ui/card";
 import { Progress } from "../ui/progress";
-import Image from "next/image";
 import { CourseProgress } from "@/lib/types/progress.types";
 
 export function CompactProgressCard({
@@ -16,14 +15,6 @@ export function CompactProgressCard({
   return (
     <Card className="p-3 border-2 border-primary/5 hover:border-primary/20 transition-all shadow-sm">
       <div className="flex gap-3">
-        <div className="w-32 aspect-video relative bg-muted rounded-md overflow-hidden shrink-0">
-          <Image
-            src={course.thumbnailUrl || "/images/thumbnail_placeholder.jpeg"}
-            alt={course.title}
-            fill
-            className="object-cover"
-          />
-        </div>
         <div className="flex flex-col justify-between flex-1 min-w-0">
           <div>
             <div className="font-semibold text-sm truncate">{course.title}</div>

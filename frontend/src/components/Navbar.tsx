@@ -30,6 +30,15 @@ export function Navbar() {
 
   const isInstructor = user.role === Role.INSTRUCTOR;
   const isStudent = user.role === Role.STUDENT;
+  const getUserInitials = () => {
+    if (!user?.fullName) return "U";
+    return user.fullName
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full border-b bg-background backdrop-blur px-4 md:px-6">
@@ -74,10 +83,8 @@ export function Navbar() {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center gap-2 px-2">
                 <Avatar className="h-8 w-8 border">
-                  <AvatarImage src="/images/avatar.png" />
-                  <AvatarFallback>
-                    {user.fullName.substring(1, 2).toUpperCase()}
-                  </AvatarFallback>
+                  <AvatarImage src={user.avatarUrl} />
+                  <AvatarFallback>{getUserInitials()}</AvatarFallback>
                 </Avatar>
 
                 <div className="hidden lg:flex flex-col items-start text-left">

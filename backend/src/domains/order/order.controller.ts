@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 
 import OrderService from "./order.service.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import { createOrderSchema } from "./order.schema.js";
+import { createOrderSchema, verifyOrderSchema } from "./order.schema.js";
 
 class OrderController {
   constructor(private readonly orderService: OrderService) {}
@@ -37,15 +37,32 @@ class OrderController {
     }
   };
 
-  // verifyPayment = async (req: Request, res: Response, next: NextFunction) => {
-  //   try {
-  //     const dto = verifyOrderSchema.parse(req.body);
-  //     const order = await this.orderService.verifyPayment(dto);
-  //     res.json(new ApiResponse(200, order, "Payment verified successfully"));
-  //   } catch (error) {
-  //     next(error);
-  //   }
-  // };
+  verifyPayment = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const dto = verifyOrderSchema.parse(req.body);
+      const order = await this.orderService.verifyPayment(dto);
+      res.json(new ApiResponse(200, order, "Payment verified successfully"));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  webhook = async (req: Request, res: Response) => {
+    try {
+      const signature = req.headers["x-razorpay-signature"] as string;
+      await this.orderService.handleWebhook(req.body, signature);
+      res.status(200).json({ received: true });
+    } catch (error) {
+      res
+        .status(400)
+        .json({
+          error:
+            error instanceof Error
+              ? error.message
+              : "Razorpay Webhook Verification Failed",
+        });
+    }
+  };
 
   updateOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {

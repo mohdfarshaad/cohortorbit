@@ -128,6 +128,9 @@ function useCourses() {
         CourseAPI.publishCourse(courseId, isPublished),
       );
 
+      console.log("Publish Res:", res);
+      
+
       if (!res) return null;
 
       setCourses((prev) =>

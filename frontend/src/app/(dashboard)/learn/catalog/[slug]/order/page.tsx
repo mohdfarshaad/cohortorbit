@@ -16,10 +16,23 @@ import useOrder from "@/hooks/useOrders";
 import { PaymentStatus } from "@/lib/types/order.types";
 import { CreateBillingDTO } from "@/lib/schemas/order.schema";
 
+const loadRazorpayScript = (): Promise<boolean> => {
+  return new Promise((resolve) => {
+    if (typeof window !== "undefined" && (window as any).Razorpay) {
+      resolve(true);
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+};
+
 export default function OrdersPage() {
   const params = useParams();
   const { profile, fetchProfile } = useUser();
-  const { toggleEnrollment } = useEnrollment();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const { course, fetchCourseBySlug } = useCourses();
@@ -31,7 +44,7 @@ export default function OrdersPage() {
     updateBillingAddress,
   } = useBilling();
 
-  const { createOrder } = useOrder();
+  const { createOrder, verifyOrder } = useOrder();
 
   const [isBillingModalOpen, setBillingModalOpen] = useState<boolean>(false);
 
@@ -46,7 +59,7 @@ export default function OrdersPage() {
   }, [fetchCourseBySlug, slug, fetchProfile, getBillingAddress]);
 
   if (!course || !profile) {
-    return <OrderSkeleton/>;
+    return <OrderSkeleton />;
   }
 
   const handleCreateOrder = async () => {
@@ -54,35 +67,77 @@ export default function OrdersPage() {
       toast.error("Please add billing details first");
       return;
     }
-
     if (!course || !profile) return;
 
     setSubmitting(true);
 
-    const orderData = {
+    // 1. Create local + Razorpay order
+    const result = await createOrder({
       courseId: course.id,
-      userId: profile.id,
       billingAddressId: billingAddress.id,
-      price: course.price,
-      currency: "INR",
-      status: PaymentStatus.PAID,
-    };
+      notes: `Enrollment for ${course.title}`,
+    });
 
-    const order = await createOrder(orderData);
-
-    if (!order) {
-      toast.error("Order failed. Please try again");
+    if (!result) {
+      toast.error("Failed to create order. Please try again.");
       setSubmitting(false);
       return;
     }
 
-    if (order.status === PaymentStatus.PAID) {
-      await toggleEnrollment(course.id);
-      toast.success("Enrolled successfully");
-      router.push("/learn/courses");
+    const { razorpayOrder, order } = result;
+
+    // 2. Ensure Razorpay script is loaded
+    const scriptLoaded = await loadRazorpayScript();
+    if (!scriptLoaded) {
+      toast.error("Payment gateway could not be loaded. Please try again.");
+      setSubmitting(false);
+      return;
     }
 
-    setSubmitting(false);
+    // 3. Configure Razorpay checkout
+    const options = {
+      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      amount: razorpayOrder.amount, // already in paise
+      currency: razorpayOrder.currency,
+      name: "Your Company Name",
+      description: `Enrollment for ${course.title}`,
+      order_id: razorpayOrder.id,
+      handler: async (response: any) => {
+        const verified = await verifyOrder({
+          razorpayOrderId: response.razorpay_order_id,
+          razorpayPaymentId: response.razorpay_payment_id,
+          razorpaySignature: response.razorpay_signature,
+        });
+
+        if (verified) {
+          toast.success("Enrollment successful!");
+          router.push("/learn/courses");
+        } else {
+          toast.error("Payment verification failed. Please contact support.");
+        }
+        setSubmitting(false);
+      },
+      prefill: {
+        name: profile.fullName,
+        email: profile.email,
+        contact: profile.phone || "",
+      },
+      notes: {
+        address: billingAddress.address,
+      },
+      theme: {
+        color: "#10b981",
+      },
+      modal: {
+        ondismiss: () => {
+          setSubmitting(false);
+          toast.info("Payment cancelled.");
+        },
+      },
+    };
+
+    const rzp = new (window as any).Razorpay(options);
+    rzp.open();
   };
 
   const handleCreateBilling = async (data: CreateBillingDTO) => {
@@ -257,7 +312,7 @@ export default function OrdersPage() {
           size="lg"
           className="w-full bg-emerald-500 hover:bg-emerald-600"
         >
-          {submitting ? "Enrolling..." : "Enroll Now"}
+          {submitting ? "Processing" : "Enroll Now"}
         </Button>
 
         <p className="text-xs text-center text-muted-foreground">

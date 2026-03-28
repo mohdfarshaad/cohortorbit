@@ -3,10 +3,8 @@ import type { UploadApiResponse } from "cloudinary";
 import { prisma } from "../../prisma.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { uploadOnCloudinary } from "../../utils/cloudinary.js";
-import {
-  ChangePasswordDTO,
-  UpdateProfileDTO,
-} from "./user.schema.js";
+import { ChangePasswordDTO, UpdateProfileDTO } from "./user.schema.js";
+import fs from "fs";
 
 class UserService {
   async getMyProfile(userId: string) {
@@ -92,12 +90,14 @@ class UserService {
 
     const avatarUrl = upload.secure_url;
 
-    const course = await prisma.user.update({
+    const avatar = await prisma.user.update({
       where: { id: userId },
       data: { avatarUrl },
     });
 
-    if (!course) {
+    fs.unlinkSync(filePath);
+
+    if (!avatar) {
       throw ApiError.internal("Failed to save thumbnail");
     }
 

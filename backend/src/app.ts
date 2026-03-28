@@ -14,16 +14,17 @@ import BillingRouter from "./domains/billing/billing.routes.js";
 const app = express();
 
 const allowedOrigins = [
-  "https://cohortorbit.zyverce.com","http://localhost:3000"
+  "https://cohortorbit.zyverce.com",
+  "http://localhost:3000",
 ];
 
 app.use(
   cors({
     origin: allowedOrigins,
     credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
-  })
+  }),
 );
 
 app.use(cookieParser());

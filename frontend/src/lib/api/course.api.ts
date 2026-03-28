@@ -1,4 +1,3 @@
-
 import { ApiResponse, http } from "../http";
 import { CreateCourseDTO, UpdateCourseDTO } from "../schemas/course.schema";
 import { Course } from "../types/course.types";

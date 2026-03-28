@@ -3,9 +3,13 @@
 import { useCallback, useState } from "react";
 import useRequest from "./useRequest";
 import type { ApiResponse } from "@/lib/http";
-import { OrderAPI } from "@/lib/api/order.api";
+import { CreateOrderResponse, OrderAPI } from "@/lib/api/order.api";
 import { Order } from "@/lib/types/order.types";
-import { CreateOrderDTO, UpdateOrderDTO, VerifyOrderDTO } from "@/lib/schemas/order.schema";
+import {
+  CreateOrderDTO,
+  UpdateOrderDTO,
+  VerifyOrderDTO,
+} from "@/lib/schemas/order.schema";
 
 function useOrder() {
   const { run, loading, error } = useRequest();
@@ -38,15 +42,13 @@ function useOrder() {
 
   const createOrder = useCallback(
     async (data: CreateOrderDTO) => {
-      const res = await run<ApiResponse<Order>>(() =>
+      const res = await run<ApiResponse<CreateOrderResponse>>(() =>
         OrderAPI.CreateOrder(data),
       );
-
       if (!res) return null;
 
-      setOrders((prev) => [...prev, res.data]);
-      setOrder(res.data);
-
+      setOrders((prev) => [...prev, res.data.order]);
+      setOrder(res.data.order);
       return res.data;
     },
     [run],

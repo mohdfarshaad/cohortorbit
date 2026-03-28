@@ -17,15 +17,9 @@ export const createBillingSchema = z.object({
 export const updateBillingSchema = createBillingSchema.partial();
 
 export const createOrderSchema = z.object({
-  userId: z.cuid(),
   courseId: z.cuid(),
-  billingAddressId: z.cuid(),
-  price: z.number().int().min(0),
-  currency: z.string().default("INR"),
-  status: PaymentStatusEnum.default("PENDING"),
-  paymentMethod: z.string().optional(),
+  billingAddressId: z.cuid().optional(),
   notes: z.string().optional(),
-  receipt: z.string().optional(),
 });
 
 export const updateOrderSchema = createOrderSchema.partial();

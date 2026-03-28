@@ -57,6 +57,8 @@ function useUser() {
 
       if (!res) return null;
 
+      console.log("Avatar Upload res:", res);
+
       await fetchProfile();
       return res.data;
     },

@@ -127,27 +127,45 @@ model UserProgress {
 
 model Order {
   id        String   @id @default(cuid())
-
   userId    String
   courseId  String
- 
   price     Int
   currency  String   @default("INR")
   status    PaymentStatus @default(PENDING)
 
-  // Billing Information
-  billingAddressId String? 
+  razorpayOrderId   String?   @unique
+  razorpayPaymentId String?
+  razorpaySignature String?
+  paidAt            DateTime?
+  failureReason     String?
+  refunded          Boolean   @default(false)
+  refundId          String?
+  refundedAt        DateTime?
+
+  billingAddressId String?
+  billingAddress   BillingAddress? @relation(fields: [billingAddressId], references: [id])
+
+  billingName    String?
+  billingEmail   String?
+  billingPhone   String?
+  billingAddressLine String?
+  billingCity    String?
+  billingState   String?
+  billingCountry String?
+  billingZip     String?
+
+  notes     String?
+  receipt   String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user   User   @relation(fields: [userId], references: [id])
-  course Course @relation(fields: [courseId], references: [id])
+  user       User       @relation(fields: [userId], references: [id])
+  course     Course     @relation(fields: [courseId], references: [id])
   enrollment Enrollment?
 
   @@index([userId])
   @@index([courseId])
-
   @@map("orders")
 }
 
@@ -170,6 +188,7 @@ model BillingAddress {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("billing_addresses")
+  orders Order[]
 }
 
 model Quiz {

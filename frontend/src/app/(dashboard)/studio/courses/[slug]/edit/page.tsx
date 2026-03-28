@@ -40,10 +40,15 @@ function CourseEditPage() {
     try {
       setIsSubmitting(true);
 
-      await updateCourse(id, data);
+      const updatedCourse = await updateCourse(id, data);
+
+      if (!updatedCourse) {
+        toast.error("Failed to update course");
+        return;
+      }
 
       toast.success("Course updated successfully");
-      router.push(`/studio/courses/${slug}`);
+      router.push(`/studio/courses/${updatedCourse.slug}`);
     } catch {
       toast.error("Failed to update course");
     } finally {
@@ -76,6 +81,8 @@ function CourseEditPage() {
   if (courseLoading) {
     return <CourseFormSkeleton />;
   }
+
+  console.log(course);
 
   if (!course) {
     return <div className="p-6">Course not found.</div>;

@@ -22,6 +22,7 @@ import Link from "next/link";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Footer from "@/components/Footer";
 import { Course } from "@/lib/types/course.types";
+import { toast } from "sonner";
 
 const fadeIn = {
   initial: { opacity: 0, y: 20 },
@@ -269,7 +270,7 @@ export default function StudentLandingPage() {
                       <label className="text-sm font-medium">Full Name</label>
                       <input
                         type="text"
-                        placeholder="John Doe"
+                        placeholder=""
                         className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all"
                       />
                     </div>
@@ -279,7 +280,7 @@ export default function StudentLandingPage() {
                       </label>
                       <input
                         type="email"
-                        placeholder="john@example.com"
+                        placeholder=""
                         className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all"
                       />
                     </div>
@@ -292,7 +293,12 @@ export default function StudentLandingPage() {
                       className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all resize-none"
                     />
                   </div>
-                  <Button className="w-full h-12 rounded-xl gap-2 text-base">
+                  <Button
+                    className="w-full h-12 rounded-xl gap-2 text-base"
+                    onClick={() => {
+                      toast.success("Message Send");
+                    }}
+                  >
                     Send Message <Send className="h-4 w-4" />
                   </Button>
                 </form>
@@ -307,14 +313,11 @@ export default function StudentLandingPage() {
                 </div>
                 <div>
                   <h4 className="font-bold text-lg">Email Us</h4>
-                  <p className="text-muted-foreground">
-                    Our team typically responds within 2 hours.
-                  </p>
                   <a
                     href="mailto:support@cohortorbit.com"
                     className="text-primary font-medium hover:underline"
                   >
-                    support@cohortorbit.com
+                    support@cohortorbit.zyverse.com
                   </a>
                 </div>
               </div>

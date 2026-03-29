@@ -1,6 +1,7 @@
 "use client";
 
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
+import { ModeToggle } from "@/components/ModeToggle";
 import PasswordModal from "@/components/settings/PasswordModal";
 import ProfileModal from "@/components/settings/ProfileModal";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -233,6 +234,26 @@ function SettingsPage() {
               </CardContent>
             </Card>
           </div>
+          
+          {/* Theme */}
+          <Card className="mb-6">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-base">Appearance</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Customize how the interface looks on your device
+                </p>
+              </div>
+
+              <ModeToggle />
+            </CardHeader>
+
+            <CardContent className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                Toggle between light and dark mode
+              </span>
+            </CardContent>
+          </Card>
 
           {/* Danger Zone */}
           <Card className="mt-6 border-red-200">

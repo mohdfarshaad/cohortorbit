@@ -314,10 +314,10 @@ export default function StudentLandingPage() {
                 <div>
                   <h4 className="font-bold text-lg">Email Us</h4>
                   <a
-                    href="mailto:support@cohortorbit.com"
+                    href="mailto:zyverce@gmail.com"
                     className="text-primary font-medium hover:underline"
                   >
-                    support@cohortorbit.zyverse.com
+                    zyverce@gmail.com
                   </a>
                 </div>
               </div>
@@ -331,9 +331,7 @@ export default function StudentLandingPage() {
                   <p className="text-muted-foreground">
                     Mon-Fri from 9am to 6pm EST.
                   </p>
-                  <p className="text-foreground font-medium">
-                    +1 (555) 000-0000
-                  </p>
+                  <p className="text-foreground font-medium">+91 9809428088</p>
                 </div>
               </div>
 
@@ -347,9 +345,9 @@ export default function StudentLandingPage() {
                     Come say hi at our headquarters.
                   </p>
                   <p className="text-foreground font-medium">
-                    123 Tech Plaza, Suite 400
+                    Padinjakkara Rd, Kavumpuram, Valanchery
                     <br />
-                    San Francisco, CA 94103
+                    Kerala, Malappuram 676552
                   </p>
                 </div>
               </div>

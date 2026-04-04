@@ -98,9 +98,6 @@ export function RegisterForm() {
           <div className="grid gap-2">
             <div className="flex items-center justify-between">
               <Label htmlFor="password font-medium">Password</Label>
-              <Link href="#" className="text-xs  hover:underline font-medium">
-                Forgot password?
-              </Link>
             </div>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

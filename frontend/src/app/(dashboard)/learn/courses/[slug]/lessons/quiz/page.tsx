@@ -80,13 +80,14 @@ function QuizPage() {
         courseId: course.id,
         answers: newAnswers,
       });
+      await getQuizResult(course.id);
     }
   };
 
   const loading = courseLoading || quizLoading;
 
   if (loading || !courseQuiz) {
-    <QuizSkeleton />;
+    return <QuizSkeleton />;
   }
 
   if (!courseQuiz.length) {

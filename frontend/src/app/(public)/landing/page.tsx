@@ -22,7 +22,6 @@ import Link from "next/link";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Footer from "@/components/Footer";
 import { Course } from "@/lib/types/course.types";
-import { toast } from "sonner";
 
 const fadeIn = {
   initial: { opacity: 0, y: 20 },
@@ -53,9 +52,14 @@ export default function StudentLandingPage() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg">
               <GraduationCap className="h-5 w-5" />
             </div>
-            <span>
-              Cohort<span className="text-primary">Orbit</span>
-            </span>
+            <Link
+              href="/landing"
+              className="flex items-center gap-2 font-semibold text-xl"
+            >
+              <span>
+                Cohort<span className="text-primary">Orbit</span>
+              </span>
+            </Link>
           </div>
 
           <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
@@ -89,7 +93,7 @@ export default function StudentLandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section id="hero" className="relative px-6 pt-20 pb-32 md:pt-32">
+      <section id="hero" className="relative px-6 pt-20 pb-20 md:pt-32">
         <div className="mx-auto max-w-7xl">
           <motion.div
             initial="initial"
@@ -206,58 +210,15 @@ export default function StudentLandingPage() {
         </div>
       </section>
 
-      {/* About Us Section */}
-      <section id="about" className="py-24 px-6 border-t border-border/50">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div className="space-y-6">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-                We&apos;re building the best place for students to grow.
-              </h2>
-              <p className="text-lg text-muted-foreground">
-                Cohort Orbit was founded on a simple idea: learning is more
-                effective when it&apos;s social. Our platform connects ambitious
-                learners with expert mentors and a community of peers who push
-                each other to succeed.
-              </p>
-              <div className="grid grid-cols-2 gap-6 pt-4">
-                <div>
-                  <h4 className="text-3xl font-bold text-primary">95%</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Completion Rate
-                  </p>
-                </div>
-                <div>
-                  <h4 className="text-3xl font-bold text-primary">50k+</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Active Learners
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="relative aspect-video rounded-3xl bg-muted overflow-hidden border">
-              {/* Add an About Us image here */}
-              <div className="absolute inset-0 flex items-center justify-center text-muted-foreground italic">
-                Join the movement.
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section id="contact" className="py-24 px-6 bg-muted/30">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-6xl">
           <div className="text-center mb-16 space-y-4">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               Get in Touch
             </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Have questions about a cohort? Our team is here to help you
-              navigate your learning journey.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Contact Form */}
             <Card className="border-none shadow-lg bg-card">
               <CardContent className="p-8">
@@ -270,35 +231,31 @@ export default function StudentLandingPage() {
                       <label className="text-sm font-medium">Full Name</label>
                       <input
                         type="text"
-                        placeholder=""
-                        className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all"
+                        className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
                     </div>
+
                     <div className="space-y-2">
                       <label className="text-sm font-medium">
                         Email Address
                       </label>
                       <input
                         type="email"
-                        placeholder=""
-                        className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all"
+                        className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
                     </div>
                   </div>
+
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Message</label>
                     <textarea
                       rows={4}
                       placeholder="How can we help you?"
-                      className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all resize-none"
+                      className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
                     />
                   </div>
-                  <Button
-                    className="w-full h-12 rounded-xl gap-2 text-base"
-                    onClick={() => {
-                      toast.success("Message Send");
-                    }}
-                  >
+
+                  <Button className="w-full h-12 rounded-xl gap-2 text-base">
                     Send Message <Send className="h-4 w-4" />
                   </Button>
                 </form>
@@ -306,7 +263,7 @@ export default function StudentLandingPage() {
             </Card>
 
             {/* Contact Info */}
-            <div className="space-y-8 lg:pl-12">
+            <div className="space-y-8 flex flex-col justify-center">
               <div className="flex gap-4">
                 <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
                   <Mail className="h-6 w-6" />
@@ -326,13 +283,7 @@ export default function StudentLandingPage() {
                 <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
                   <Phone className="h-6 w-6" />
                 </div>
-                <div>
-                  <h4 className="font-bold text-lg">Call Support</h4>
-                  <p className="text-muted-foreground">
-                    Mon-Fri from 9am to 6pm EST.
-                  </p>
-                  <p className="text-foreground font-medium">+91 9809428088</p>
-                </div>
+                <p className="font-medium">+91 7012446315</p>
               </div>
 
               <div className="flex gap-4">
@@ -341,13 +292,9 @@ export default function StudentLandingPage() {
                 </div>
                 <div>
                   <h4 className="font-bold text-lg">Office</h4>
-                  <p className="text-muted-foreground">
-                    Come say hi at our headquarters.
-                  </p>
-                  <p className="text-foreground font-medium">
-                    Padinjakkara Rd, Kavumpuram, Valanchery
-                    <br />
-                    Kerala, Malappuram 676552
+                  <p className="font-medium">
+                    Cee Cee Tower Third Floor <br />
+                    Mavoor Road, Kozhikode 673001
                   </p>
                 </div>
               </div>
@@ -366,11 +313,11 @@ export function CourseCarousel({ courses }: { courses: Course[] }) {
   return (
     <div className="space-y-4">
       <div className="block lg:hidden">
-        <ScrollArea className="h-125 w-full">
+        <ScrollArea className="h-125 w-full ">
           <div className="flex flex-col gap-4">
             {courses.map((course) => (
               <div key={course.id} className="w-full">
-                <Card className="flex flex-col overflow-hidden hover:shadow-md transition">
+                <Card className="flex flex-col  hover:shadow-md transition">
                   <div className="relative aspect-video w-full">
                     <Image
                       src={
@@ -410,14 +357,14 @@ export function CourseCarousel({ courses }: { courses: Course[] }) {
         </ScrollArea>
       </div>
 
-      <div className="hidden lg:block w-full overflow-x-auto">
+      <div className="hidden lg:block w-full">
         <div className="flex gap-6 pb-4 min-w-min">
           {courses.map((course) => (
             <div
               key={course.id}
               className="flex-none w-70 md:w-75 lg:w-[320px]"
             >
-              <Card className="h-full flex flex-col overflow-hidden hover:shadow-md transition">
+              <Card className="h-full flex flex-col  hover:shadow-md transition">
                 <div className="relative aspect-video w-full">
                   <Image
                     src={

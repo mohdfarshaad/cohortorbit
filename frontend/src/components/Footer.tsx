@@ -47,11 +47,6 @@ function Footer() {
           </p>
         </div>
       </div>
-
-      {/* Bottom bar */}
-      <div className="mt-10 border-t pt-6 text-center text-xs text-muted-foreground">
-        Built with performance and scalability in mind.
-      </div>
     </footer>
   );
 }

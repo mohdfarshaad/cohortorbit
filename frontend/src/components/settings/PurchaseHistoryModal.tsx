@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { History, Calendar, DollarSign, Download } from "lucide-react";
+import { History, Calendar, Download, IndianRupee } from "lucide-react";
 import { Order } from "@/lib/types/order.types";
 
 interface PurchaseHistoryModalProps {
@@ -56,7 +56,7 @@ export default function PurchaseHistoryModal({
                           {order.createdAt.toLocaleString()}
                         </span>
                         <span className="flex items-center gap-1 text-gray-600">
-                          <DollarSign className="h-3 w-3" />${order.price}
+                          <IndianRupee className="h-3 w-3" />₹{order.price}
                         </span>
                         <Badge
                           variant="outline"
@@ -70,7 +70,7 @@ export default function PurchaseHistoryModal({
                         </Badge>
                       </div>
                     </div>
-                    {order.currency && (
+                    {order.receipt && (
                       <Button
                         variant="ghost"
                         size="sm"

@@ -22,6 +22,7 @@ import Link from "next/link";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import Footer from "@/components/Footer";
 import { Course } from "@/lib/types/course.types";
+import { toast } from "sonner";
 
 const fadeIn = {
   initial: { opacity: 0, y: 20 },
@@ -61,18 +62,6 @@ export default function StudentLandingPage() {
               </span>
             </Link>
           </div>
-
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
-            <a href="#courses" className="hover:text-primary transition-colors">
-              Courses
-            </a>
-            <a href="#about" className="hover:text-primary transition-colors">
-              About
-            </a>
-            <a href="#contact" className="hover:text-primary transition-colors">
-              Contact
-            </a>
-          </nav>
 
           <div className="flex items-center gap-3">
             <Button
@@ -224,7 +213,11 @@ export default function StudentLandingPage() {
               <CardContent className="p-8">
                 <form
                   className="space-y-6"
-                  onSubmit={(e) => e.preventDefault()}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    toast.success("Message Send");
+                    e.currentTarget.reset();
+                  }}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -311,13 +304,13 @@ export default function StudentLandingPage() {
 
 export function CourseCarousel({ courses }: { courses: Course[] }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 ">
       <div className="block lg:hidden">
-        <ScrollArea className="h-125 w-full ">
+        <ScrollArea className="h-125 w-full">
           <div className="flex flex-col gap-4">
             {courses.map((course) => (
               <div key={course.id} className="w-full">
-                <Card className="flex flex-col  hover:shadow-md transition">
+                <Card className="flex flex-col overflow-hidden hover:shadow-md transition">
                   <div className="relative aspect-video w-full">
                     <Image
                       src={
@@ -357,14 +350,14 @@ export function CourseCarousel({ courses }: { courses: Course[] }) {
         </ScrollArea>
       </div>
 
-      <div className="hidden lg:block w-full">
+      <div className="hidden lg:block w-full overflow-x-auto">
         <div className="flex gap-6 pb-4 min-w-min">
           {courses.map((course) => (
             <div
               key={course.id}
               className="flex-none w-70 md:w-75 lg:w-[320px]"
             >
-              <Card className="h-full flex flex-col  hover:shadow-md transition">
+              <Card className="h-full flex flex-col overflow-hidden hover:shadow-md transition">
                 <div className="relative aspect-video w-full">
                   <Image
                     src={

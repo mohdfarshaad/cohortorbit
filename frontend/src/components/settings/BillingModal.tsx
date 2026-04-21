@@ -109,8 +109,8 @@ export default function BillingModal({
             <DialogTitle className="flex items-center gap-2 text-xl">
               <CreditCard className="h-5 w-5 text-purple-500" />
               {mode === "create"
-                ? "Add Billing Address"
-                : "Edit Billing Address"}
+                ? "Add College Address"
+                : "Edit College Address"}
             </DialogTitle>
           </DialogHeader>
 
@@ -118,7 +118,7 @@ export default function BillingModal({
             <div className="space-y-2">
               <Label htmlFor="name" className="flex items-center gap-2">
                 <CreditCard className="h-4 w-4 text-gray-500" />
-                Billing Name
+                Student Name
               </Label>
               <Input
                 id="name"
@@ -158,7 +158,7 @@ export default function BillingModal({
             <div className="space-y-2">
               <Label htmlFor="address" className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-gray-500" />
-                Address
+                College Address
               </Label>
               <Input
                 id="address"
@@ -233,7 +233,7 @@ export default function BillingModal({
               disabled={loading}
               className="bg-purple-600 hover:bg-purple-700"
             >
-              {loading ? "Saving..." : "Save Billing Info"}
+              {loading ? "Saving..." : "Save College Info"}
             </Button>
           </DialogFooter>
         </form>

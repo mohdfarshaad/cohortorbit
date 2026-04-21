@@ -109,8 +109,8 @@ export default function BillingModal({
             <DialogTitle className="flex items-center gap-2 text-xl">
               <CreditCard className="h-5 w-5 text-purple-500" />
               {mode === "create"
-                ? "Add Billing Address"
-                : "Edit Billing Address"}
+                ? "Add College Address"
+                : "Edit College Address"}
             </DialogTitle>
           </DialogHeader>
 
@@ -118,7 +118,7 @@ export default function BillingModal({
             <div className="space-y-2">
               <Label htmlFor="name" className="flex items-center gap-2">
                 <CreditCard className="h-4 w-4 text-gray-500" />
-                Billing Name
+                Name
               </Label>
               <Input
                 id="name"

@@ -141,10 +141,10 @@ export default function OrdersPage() {
     const res = await createBillingAddress(data);
 
     if (res) {
-      toast.success("Billing address created successfully");
+      toast.success("College address created successfully");
       setBillingModalOpen(false);
     } else {
-      toast.error("Failed to create billing address");
+      toast.error("Failed to create College address");
     }
   };
 
@@ -154,10 +154,10 @@ export default function OrdersPage() {
     const res = await updateBillingAddress(billingAddress.id, data);
 
     if (res) {
-      toast.success("Billing address updated successfully");
+      toast.success("College address updated successfully");
       setBillingModalOpen(false);
     } else {
-      toast.error("Failed to update billing address");
+      toast.error("Failed to update college address");
     }
   };
 
@@ -196,7 +196,7 @@ export default function OrdersPage() {
             <CardHeader className="flex flex-row justify-between items-center">
               <CardTitle className="flex items-center gap-2">
                 <CreditCard size={18} />
-                Billing Details
+                College Details
               </CardTitle>
 
               <Button
@@ -211,7 +211,7 @@ export default function OrdersPage() {
             {billingAddress ? (
               <CardContent className="text-sm space-y-2">
                 <p className="font-semibold">
-                  {billingAddress.name || "Billing Name Not Set"}
+                  {billingAddress.name || "College Name Not Set"}
                 </p>
 
                 {billingAddress.email && (
@@ -250,7 +250,7 @@ export default function OrdersPage() {
               </CardContent>
             ) : (
               <CardContent className="text-sm text-muted-foreground">
-                Add your billing address
+                Add your College address
               </CardContent>
             )}
           </Card>

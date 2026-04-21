@@ -100,10 +100,10 @@ function SettingsPage() {
     const res = await createBillingAddress(billingData);
 
     if (res) {
-      toast.success("Billing address created successfully");
+      toast.success("College address created successfully");
       setBillingModalOpen(false);
     } else {
-      toast.error("Failed to create billing address");
+      toast.error("Failed to create College address");
     }
   };
 
@@ -119,10 +119,10 @@ function SettingsPage() {
     const res = await updateBillingAddress(billingAddress.id, billingData);
 
     if (res) {
-      toast.success("Billing address updated successfully");
+      toast.success("College address updated successfully");
       setBillingModalOpen(false);
     } else {
-      toast.error("Failed to update billing address");
+      toast.error("Failed to update College address");
     }
   };
 
@@ -309,7 +309,7 @@ function SettingsPage() {
               <CardHeader className="flex flex-row justify-between items-center">
                 <CardTitle className="flex items-center gap-2">
                   <CreditCard size={18} />
-                  Billing Details
+                  College Details
                 </CardTitle>
 
                 <Button
@@ -351,7 +351,7 @@ function SettingsPage() {
                 </CardContent>
               ) : (
                 <CardContent className="text-sm text-muted-foreground">
-                  Add your billing address
+                  Add your College address
                 </CardContent>
               )}
             </Card>

@@ -20,6 +20,9 @@ CREATE TABLE "users" (
     "isActive" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
+    "emailVerified" BOOLEAN NOT NULL DEFAULT false,
+    "emailVerifyToken" TEXT,
+    "emailVerifyExpiry" TIMESTAMP(3),
 
     CONSTRAINT "users_pkey" PRIMARY KEY ("id")
 );
@@ -90,13 +93,22 @@ CREATE TABLE "orders" (
     "razorpayOrderId" TEXT,
     "razorpayPaymentId" TEXT,
     "razorpaySignature" TEXT,
-    "billingAddressId" TEXT,
-    "paymentMethod" TEXT,
     "paidAt" TIMESTAMP(3),
     "failureReason" TEXT,
     "refunded" BOOLEAN NOT NULL DEFAULT false,
     "refundId" TEXT,
     "refundedAt" TIMESTAMP(3),
+    "billingAddressId" TEXT,
+    "billingName" TEXT,
+    "billingEmail" TEXT,
+    "billingPhone" TEXT,
+    "billingAddressLine" TEXT,
+    "billingCity" TEXT,
+    "billingState" TEXT,
+    "billingCountry" TEXT,
+    "billingZip" TEXT,
+    "notes" TEXT,
+    "receipt" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -170,9 +182,6 @@ CREATE UNIQUE INDEX "user_progress_userId_lessonId_key" ON "user_progress"("user
 CREATE UNIQUE INDEX "orders_razorpayOrderId_key" ON "orders"("razorpayOrderId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "orders_razorpayPaymentId_key" ON "orders"("razorpayPaymentId");
-
--- CreateIndex
 CREATE INDEX "orders_userId_idx" ON "orders"("userId");
 
 -- CreateIndex
@@ -204,6 +213,9 @@ ALTER TABLE "user_progress" ADD CONSTRAINT "user_progress_userId_fkey" FOREIGN K
 
 -- AddForeignKey
 ALTER TABLE "user_progress" ADD CONSTRAINT "user_progress_lessonId_fkey" FOREIGN KEY ("lessonId") REFERENCES "lessons"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "orders" ADD CONSTRAINT "orders_billingAddressId_fkey" FOREIGN KEY ("billingAddressId") REFERENCES "billing_addresses"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "orders" ADD CONSTRAINT "orders_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

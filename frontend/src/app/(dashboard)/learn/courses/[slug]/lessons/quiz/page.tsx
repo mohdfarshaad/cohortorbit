@@ -10,12 +10,14 @@ import {
   RotateCcw,
   GraduationCap,
   ArrowRight,
+  Truck,
 } from "lucide-react";
 import useCourses from "@/hooks/useCourses";
 import useQuiz from "@/hooks/useQuiz";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/AuthProvider";
 import Image from "next/image";
+import useBilling from "@/hooks/useBilling";
 
 function QuizPage() {
   const { user } = useAuth();
@@ -34,6 +36,8 @@ function QuizPage() {
     resetQuiz,
   } = useQuiz();
 
+  const { billingAddress, getBillingAddress } = useBilling();
+
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<
     { questionId: string; answer: string }[]
@@ -42,7 +46,8 @@ function QuizPage() {
 
   useEffect(() => {
     fetchCourseBySlug(slug);
-  }, [slug, fetchCourseBySlug]);
+    getBillingAddress();
+  }, [slug, fetchCourseBySlug, getBillingAddress]);
 
   useEffect(() => {
     if (course?.id) {
@@ -187,12 +192,11 @@ function QuizPage() {
                     <h3 className="text-xl font-bold text-foreground">
                       Its on the way!
                     </h3>
-                    {/* <p className="text-sm text-muted-foreground flex items-center justify-center gap-2">
+                    <p className="text-sm text-muted-foreground flex items-center justify-center gap-2">
                       <Truck className="h-4 w-4" />
-                      Sending to:{" "}
-                      <span className="font-medium text-foreground truncate max-w-[200px]">
-                      </span>
-                    </p> */}
+                      Sending to:{billingAddress?.address || "your college"}
+                      <span className="font-medium text-foreground truncate max-w-50"></span>
+                    </p>
                   </div>
 
                   <Button

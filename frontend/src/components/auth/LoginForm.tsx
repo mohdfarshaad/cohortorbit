@@ -55,7 +55,7 @@ export function LoginForm() {
         <div className="grid gap-5">
           {/* Email Field */}
           <div className="grid gap-2">
-            <Label htmlFor="email" className="text-sm font-medium">
+            <Label htmlFor="email" className="text-sm font-medium text-white">
               Email Address
             </Label>
             <div className="relative">
@@ -67,7 +67,7 @@ export function LoginForm() {
                 placeholder="me@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="pl-10 h-11 transition-all"
+                className="pl-10 h-11 transition-all text-white"
                 required
               />
             </div>
@@ -75,9 +75,12 @@ export function LoginForm() {
 
           {/* Password Field */}
           <div className="grid gap-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password font-medium">Password</Label>
-              <Link href="#" className="text-xs  hover:underline font-medium">
+            <div className="flex items-center justify-between text-white">
+              <Label htmlFor="password font-medium ">Password</Label>
+              <Link
+                href="#"
+                className="text-xs text-white  hover:underline font-medium"
+              >
                 Forgot password?
               </Link>
             </div>
@@ -89,7 +92,7 @@ export function LoginForm() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="pl-10 h-11   transition-all"
+                className="pl-10 h-11 text-white  transition-all"
                 required
               />
             </div>
@@ -131,10 +134,13 @@ export function LoginForm() {
       </div>
 
       <div className="flex justify-between">
-        <p className="text-l  hover:underline font-medium">
+        <p className="text-l  hover:underline font-medium text-white">
           Dont have an account?{" "}
         </p>
-        <Link href="/register" className="text-l  hover:underline font-medium">
+        <Link
+          href="/register"
+          className="text-l  hover:underline font-medium text-white"
+        >
           Register
         </Link>
       </div>

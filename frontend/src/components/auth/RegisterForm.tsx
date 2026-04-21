@@ -54,10 +54,13 @@ export function RegisterForm() {
       className="grid gap-6"
     >
       <form onSubmit={handleSubmit}>
-        <div className="grid gap-5">
+        <div className="grid gap-5 ">
           {/* Full Name Field */}
           <div className="grid gap-2">
-            <Label htmlFor="fullName" className="text-sm font-medium">
+            <Label
+              htmlFor="fullName"
+              className="text-sm font-medium text-white"
+            >
               Full Name
             </Label>
             <div className="relative">
@@ -69,14 +72,14 @@ export function RegisterForm() {
                 placeholder=""
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="pl-10 h-11 transition-all"
+                className="pl-10 h-11 transition-all text-white"
                 required
               />
             </div>
           </div>
           {/* Email Field */}
           <div className="grid gap-2">
-            <Label htmlFor="email" className="text-sm font-medium">
+            <Label htmlFor="email" className="text-sm font-medium text-white">
               Email Address
             </Label>
             <div className="relative">
@@ -88,7 +91,7 @@ export function RegisterForm() {
                 placeholder="me@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="pl-10 h-11 transition-all"
+                className="pl-10 h-11 transition-all text-white"
                 required
               />
             </div>
@@ -96,7 +99,7 @@ export function RegisterForm() {
 
           {/* Password Field */}
           <div className="grid gap-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between text-white">
               <Label htmlFor="password font-medium">Password</Label>
             </div>
             <div className="relative">
@@ -107,7 +110,7 @@ export function RegisterForm() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="pl-10 h-11   transition-all"
+                className="pl-10 h-11   transition-all text-white"
                 required
               />
             </div>

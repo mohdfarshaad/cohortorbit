@@ -24,14 +24,17 @@ function CourseCataloguePage() {
   );
 
   const filteredCourses = useMemo(() => {
-    if (!search) return unEnrolledCourses;
-
-    return unEnrolledCourses?.filter((course) =>
+  let result = unEnrolledCourses ? [...unEnrolledCourses] : [];
+  if (search) {
+    result = result.filter((course) =>
       `${course.title} ${course.description}`
         .toLowerCase()
-        .includes(search.toLowerCase()),
+        .includes(search.toLowerCase())
     );
-  }, [unEnrolledCourses, search]);
+  }
+  return result.sort((a, b) => (a.price || 0) - (b.price || 0));
+}, [unEnrolledCourses, search]);
+
 
   if (loading) {
     return <CoursesSkeleton />;

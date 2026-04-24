@@ -258,27 +258,6 @@ function SettingsPage() {
                     <span className="text-muted-foreground">
                       {profile?.email}
                     </span>
-
-                    {profile.emailVerified ? (
-                      <Badge className="flex items-center gap-1 bg-green-50 text-green-700 border border-green-200">
-                        <VerifiedIcon size={14} />
-                        Verified
-                      </Badge>
-                    ) : (
-                      <>
-                        <Badge className="bg-amber-50 text-red-700 border ">
-                          Not verified
-                        </Badge>
-
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 px-2 text-xs border-amber-300 hover:text-green-400 hover:bg-amber-50"
-                        >
-                          Verify Email
-                        </Button>
-                      </>
-                    )}
                   </div>
 
                   {/* Meta */}
@@ -320,9 +299,32 @@ function SettingsPage() {
                   {profile?.fullName || "Not set"}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Mail size={14} />
-                  {profile?.email}
+                <div className="flex justify-between">
+                  <div className="flex items-center gap-2">
+                    <Mail size={14} />
+                    {profile?.email}
+                  </div>
+                  <div className="flex gap-3">
+                    {profile.emailVerified ? (
+                      <Badge className="flex items-center gap-1 bg-green-50 text-green-700 border border-green-200">
+                        <VerifiedIcon size={14} />
+                        Verified
+                      </Badge>
+                    ) : (
+                      <>
+                        <Badge className="bg-amber-50 text-red-700 border ">
+                          Not verified
+                        </Badge>
+                      </>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 px-2 text-xs border-amber-300 hover:text-green-400 hover:bg-amber-50"
+                    >
+                      Verify Email
+                    </Button>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -465,7 +467,7 @@ function SettingsPage() {
           <Card className="mt-6">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
-                <CardTitle className="text-base">Appearance</CardTitle>
+                <CardTitle className="text-base mb-3">Appearance</CardTitle>
                 <p className="text-sm text-muted-foreground">
                   Customize how the interface looks on your device
                 </p>

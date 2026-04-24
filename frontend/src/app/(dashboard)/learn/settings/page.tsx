@@ -26,6 +26,7 @@ import {
   Phone,
   Trash2,
   User,
+  VerifiedIcon,
 } from "lucide-react";
 
 import { useEffect, useState } from "react";
@@ -53,6 +54,7 @@ function SettingsPage() {
     getBillingAddress,
     createBillingAddress,
     updateBillingAddress,
+    deleteBillingAddress,
   } = useBilling();
 
   useEffect(() => {
@@ -68,7 +70,10 @@ function SettingsPage() {
 
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+
   const [billingModalOpen, setBillingModalOpen] = useState(false);
+  const [billingDeleteOpen, setBillingDeleteOpen] = useState(false);
+
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -93,8 +98,8 @@ function SettingsPage() {
   const handleCreateBilling = async (data: CreateBillingDTO) => {
     const billingData = {
       ...data,
-      email: profile?.email || "",
-      phone: profile?.phone || "",
+      email: profile?.email || data.email,
+      phone: profile?.phone || data.phone,
     };
 
     const res = await createBillingAddress(billingData);
@@ -112,8 +117,8 @@ function SettingsPage() {
 
     const billingData = {
       ...data,
-      email: profile?.email || "",
-      phone: profile?.phone || "",
+      email: profile?.email || data.email,
+      phone: profile?.phone || data.phone,
     };
 
     const res = await updateBillingAddress(billingAddress.id, billingData);
@@ -124,6 +129,20 @@ function SettingsPage() {
     } else {
       toast.error("Failed to update College address");
     }
+  };
+
+  const handleDeleteBilling = async () => {
+    if (!billingAddress?.id) return;
+
+    const res = await deleteBillingAddress(billingAddress.id);
+
+    if (res) {
+      toast.success("College address deleted successfully");
+    } else {
+      toast.error("Failed to delete College address");
+    }
+
+    setBillingDeleteOpen(false);
   };
 
   const handlePasswordChange = async () => {
@@ -202,19 +221,19 @@ function SettingsPage() {
             </p>
           </div>
 
-          {/* Profile Summary */}
           <Card className="mb-6">
             <CardContent className="p-6">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                {/* Avatar */}
                 <div className="relative group">
-                  <Avatar className="h-24 w-24">
+                  <Avatar className="h-24 w-24 ring-2 ring-border">
                     <AvatarImage src={profile?.avatarUrl} />
                     <AvatarFallback>{getUserInitials()}</AvatarFallback>
                   </Avatar>
 
                   <label
                     htmlFor="avatar-upload"
-                    className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/40 opacity-0 group-hover:opacity-100"
+                    className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-black/50 opacity-0 transition group-hover:opacity-100"
                   >
                     <span className="text-xs text-white">Change</span>
                   </label>
@@ -228,19 +247,49 @@ function SettingsPage() {
                   />
                 </div>
 
-                <div>
-                  <h2 className="text-xl font-semibold">{profile?.fullName}</h2>
+                {/* Info */}
+                <div className="flex-1 space-y-2">
+                  <h2 className="text-xl font-semibold leading-none">
+                    {profile?.fullName}
+                  </h2>
 
-                  <p className="text-sm text-muted-foreground">
-                    {profile?.email}
-                  </p>
+                  {/* Email + Verification */}
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className="text-muted-foreground">
+                      {profile?.email}
+                    </span>
 
-                  <Badge variant="secondary" className="mt-2">
-                    Member since{" "}
-                    {profile?.createdAt
-                      ? new Date(profile.createdAt).toLocaleDateString()
-                      : "-"}
-                  </Badge>
+                    {profile.emailVerified ? (
+                      <Badge className="flex items-center gap-1 bg-green-50 text-green-700 border border-green-200">
+                        <VerifiedIcon size={14} />
+                        Verified
+                      </Badge>
+                    ) : (
+                      <>
+                        <Badge className="bg-amber-50 text-red-700 border ">
+                          Not verified
+                        </Badge>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2 text-xs border-amber-300 hover:text-green-400 hover:bg-amber-50"
+                        >
+                          Verify Email
+                        </Button>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Meta */}
+                  <div className="pt-1">
+                    <Badge variant="secondary">
+                      Member since{" "}
+                      {profile?.createdAt
+                        ? new Date(profile.createdAt).toLocaleDateString()
+                        : "-"}
+                    </Badge>
+                  </div>
                 </div>
               </div>
             </CardContent>
@@ -306,26 +355,41 @@ function SettingsPage() {
 
             {/* Billing */}
             <Card>
-              <CardHeader className="flex flex-row justify-between items-center">
+              <CardHeader className="flex flex-row justify-between items-start">
                 <CardTitle className="flex items-center gap-2">
                   <CreditCard size={18} />
                   College Details
                 </CardTitle>
 
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setBillingModalOpen(true)}
-                >
-                  {billingAddress ? "Edit" : "Add"}
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setBillingModalOpen(true)}
+                  >
+                    {billingAddress ? "Edit" : "Add"}
+                  </Button>
+
+                  {billingAddress && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      onClick={() => setBillingDeleteOpen(true)}
+                    >
+                      <Trash2 size={14} />
+                    </Button>
+                  )}
+                </div>
               </CardHeader>
 
               {billingAddress ? (
                 <CardContent className="text-sm space-y-2">
-                  <p className="font-semibold">
-                    {billingAddress.name || "Billing Name Not Set"}
-                  </p>
+                  <div className="flex items-center justify-between">
+                    <p className="font-semibold">
+                      {billingAddress.name || "Student Name Not Set"}
+                    </p>
+                  </div>
 
                   {billingAddress.address && (
                     <p className="text-muted-foreground">
@@ -350,8 +414,12 @@ function SettingsPage() {
                   )}
                 </CardContent>
               ) : (
-                <CardContent className="text-sm text-muted-foreground">
-                  Add your College address
+                <CardContent className="flex flex-col items-center justify-center text-center text-sm text-muted-foreground py-8">
+                  <CreditCard className="mb-2 opacity-50" />
+                  <p>No college address added</p>
+                  <p className="text-xs">
+                    Add details for certificates and billing
+                  </p>
                 </CardContent>
               )}
             </Card>
@@ -513,6 +581,14 @@ function SettingsPage() {
         open={historyModalOpen}
         onOpenChange={setHistoryModalOpen}
         orders={orders}
+      />
+
+      <DeleteConfirmDialog
+        open={billingDeleteOpen}
+        onOpenChange={setBillingDeleteOpen}
+        onConfirm={handleDeleteBilling}
+        title="Delete College Address"
+        description="This will permanently remove your saved college details."
       />
       <DeleteConfirmDialog
         open={deleteOpen}

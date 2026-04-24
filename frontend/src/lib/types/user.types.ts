@@ -16,6 +16,10 @@ export interface User {
   avatarUrl?: string;
   createdAt: Date;
 
+  emailVerified?: boolean;
+  emailVerifyToken?: string;
+  emailVerifyExpiry?: Date;
+
   courses?: Course[];
   enrollments?: Enrollment[];
 }

@@ -215,14 +215,30 @@ export default function StudentLandingPage() {
                   className="space-y-6"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    toast.success("Message Send");
-                    e.currentTarget.reset();
+
+                    const form = e.currentTarget;
+                    const formData = new FormData(form);
+
+                    const isFilled = ["name", "email", "message"].every(
+                      (key) => {
+                        const value = formData.get(key);
+                        return typeof value === "string" && value.trim() !== "";
+                      },
+                    );
+
+                    if (isFilled) {
+                      toast.success("Message Sent");
+                      form.reset();
+                    } else {
+                      toast.error("Please fill all fields");
+                    }
                   }}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Full Name</label>
                       <input
+                        name="name"
                         type="text"
                         className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
@@ -233,6 +249,7 @@ export default function StudentLandingPage() {
                         Email Address
                       </label>
                       <input
+                        name="email"
                         type="email"
                         className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
@@ -242,6 +259,7 @@ export default function StudentLandingPage() {
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Message</label>
                     <textarea
+                      name="message"
                       rows={4}
                       placeholder="How can we help you?"
                       className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"

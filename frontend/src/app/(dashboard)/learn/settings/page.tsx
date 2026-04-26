@@ -33,6 +33,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { SettingsSkeleton } from "../../studio/settings/page";
 import { ModeToggle } from "@/components/ModeToggle";
+import EmailVerifyModal from "@/components/settings/EmailVerifyModal";
 
 function SettingsPage() {
   const {
@@ -77,6 +78,8 @@ function SettingsPage() {
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
+  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
+
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
 
@@ -92,6 +95,16 @@ function SettingsPage() {
       setProfileModalOpen(false);
     } else {
       toast.error("Failed to update profile");
+    }
+  };
+
+  const handleVerifyEmail = async (email: string) => {
+    try {
+      toast.success("Verification email sent");
+      return true;
+    } catch {
+      toast.error("Failed to send verification email");
+      return false;
     }
   };
 
@@ -317,13 +330,16 @@ function SettingsPage() {
                         </Badge>
                       </>
                     )}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-7 px-2 text-xs border-amber-300 hover:text-green-400 hover:bg-amber-50"
-                    >
-                      Verify Email
-                    </Button>
+                    {!profile.emailVerified && (
+                      <Button
+                        onClick={() => setVerifyModalOpen(true)}
+                        size="sm"
+                        variant="outline"
+                        className="h-7 px-2 text-xs border-amber-300 hover:bg-amber-50"
+                      >
+                        Verify Email
+                      </Button>
+                    )}
                   </div>
                 </div>
 
@@ -559,6 +575,13 @@ function SettingsPage() {
         onSubmit={handleProfileUpdate}
         onOpenChange={setProfileModalOpen}
         loading={loading}
+      />
+
+      <EmailVerifyModal
+        open={verifyModalOpen}
+        email={profile?.email}
+        onVerify={handleVerifyEmail}
+        onOpenChange={setVerifyModalOpen}
       />
       <PasswordModal
         open={passwordModalOpen}

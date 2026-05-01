@@ -50,7 +50,9 @@ class EnrollmentService {
     if (!instructorId) {
       throw ApiError.unauthorized("Instructor not found");
     }
-    const totalStudents = await prisma.enrollment.findMany({
+
+    // 1. Fetch enrollments
+    const enrollments = await prisma.enrollment.findMany({
       where: {
         course: {
           instructorId,
@@ -62,6 +64,7 @@ class EnrollmentService {
             id: true,
             fullName: true,
             email: true,
+            quizAttempts: true,
           },
         },
         course: {
@@ -73,11 +76,36 @@ class EnrollmentService {
       },
     });
 
-    if (!totalStudents || totalStudents.length === 0) {
+    if (!enrollments.length) {
       throw ApiError.notFound("No students enrolled in your courses");
     }
 
-    return totalStudents;
+    const enriched = await Promise.all(
+      enrollments.map(async (e) => {
+        const attempt = e.user.quizAttempts.find(
+          (q) => q.courseId === e.courseId,
+        );
+        const attemptsCount = await prisma.quizAttempt.count({
+          where: {
+            userId: e.userId,
+            courseId: e.courseId,
+          },
+        });
+
+        return {
+          ...e,
+          quiz: attempt
+            ? {
+                score: attempt.score,
+                passed: attempt.passed,
+                attempts: attemptsCount,
+              }
+            : null,
+        };
+      }),
+    );
+
+    return enriched;
   }
 
   async getEnrolledStudents(courseId: string) {

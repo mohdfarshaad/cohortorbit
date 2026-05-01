@@ -121,46 +121,62 @@ class OrderService {
     return order;
   };
 
-  handleWebhook = async (payload: any, signature: string) => {
+  handleWebhook = async (rawBody: Buffer, signature: string) => {
     const secret = process.env.RAZORPAY_WEBHOOK_SECRET!;
-    if (!verifyWebhookSignature(JSON.stringify(payload), signature, secret)) {
+
+    if (!verifyWebhookSignature(rawBody, signature, secret)) {
       throw new Error("Invalid webhook signature");
     }
 
+    const payload = JSON.parse(rawBody.toString());
+
     const event = payload.event;
     const payment = payload.payload.payment.entity;
+    const razorpayOrderId = payment.order_id;
+
+    const order = await prisma.order.findUnique({
+      where: { razorpayOrderId },
+    });
+
+    if (!order) return;
 
     if (event === "payment.captured") {
-      const razorpayOrderId = payment.order_id;
-      const order = await prisma.order.findUnique({
-        where: { razorpayOrderId },
+      if (order.status === PaymentStatus.PAID) return;
+
+      await prisma.order.update({
+        where: {
+          razorpayOrderId,
+          status: PaymentStatus.PENDING,
+        },
+        data: {
+          status: PaymentStatus.PAID,
+          razorpayPaymentId: payment.id,
+          paidAt: new Date(),
+        },
       });
-      if (order && order.status !== PaymentStatus.PAID) {
-        await prisma.order.update({
-          where: { id: order.id },
-          data: {
-            status: PaymentStatus.PAID,
-            razorpayPaymentId: payment.id,
-            paidAt: new Date(),
-          },
-        });
-        await prisma.enrollment.upsert({
-          where: {
-            userId_courseId: { userId: order.userId, courseId: order.courseId },
-          },
-          update: {},
-          create: {
+
+      await prisma.enrollment.upsert({
+        where: {
+          userId_courseId: {
             userId: order.userId,
             courseId: order.courseId,
-            orderId: order.id,
-            status: "ACTIVE",
           },
-        });
-      }
-    } else if (event === "payment.failed") {
-      const razorpayOrderId = payment.order_id;
-      await prisma.order.updateMany({
-        where: { razorpayOrderId, status: PaymentStatus.PENDING },
+        },
+        update: {},
+        create: {
+          userId: order.userId,
+          courseId: order.courseId,
+          orderId: order.id,
+          status: "ACTIVE",
+        },
+      });
+    }
+
+    if (event === "payment.failed") {
+      if (order.status !== PaymentStatus.PENDING) return;
+
+      await prisma.order.update({
+        where: { razorpayOrderId },
         data: {
           status: PaymentStatus.FAILED,
           failureReason: payment.error_description,

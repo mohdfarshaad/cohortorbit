@@ -33,14 +33,15 @@ export const verifyPaymentSignature = (
   return expected === signature;
 };
 
-export const verifyWebhookSignature = (
-  payload: string,
+export function verifyWebhookSignature(
+  body: Buffer,
   signature: string,
   secret: string,
-): boolean => {
-  const expected = crypto
+) {
+  const expectedSignature = crypto
     .createHmac("sha256", secret)
-    .update(payload)
+    .update(body)
     .digest("hex");
-  return expected === signature;
-};
+
+  return expectedSignature === signature;
+}

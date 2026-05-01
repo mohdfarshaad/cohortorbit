@@ -26,7 +26,7 @@ class OrderController {
     }
   };
 
-  createOrder = async (req: Request, res: Response, next: NextFunction) => {
+  createRazorpayOrder = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = req.user?.id!;
       const dto = createOrderSchema.parse(req.body);

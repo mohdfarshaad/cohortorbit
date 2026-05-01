@@ -10,7 +10,7 @@ const orderController = new OrderController(orderService);
 
 router.get("/", verifyJWT, orderController.getUserOrders);
 router.get("/:id", verifyJWT, orderController.getOrderById);
-router.post("/", verifyJWT, orderController.createOrder);
+router.post("/", verifyJWT, orderController.createRazorpayOrder);
 router.post("/verify", verifyJWT, orderController.verifyPayment);
 router.put("/:id", verifyJWT, orderController.updateOrder);
 router.delete("/:id", verifyJWT, isInstructor, orderController.deleteOrder);

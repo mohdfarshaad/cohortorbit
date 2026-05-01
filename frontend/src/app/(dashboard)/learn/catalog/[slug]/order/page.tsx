@@ -70,7 +70,6 @@ export default function OrdersPage() {
 
     setSubmitting(true);
 
-    // 1. Create local + Razorpay order
     const result = await createOrder({
       courseId: course.id,
       billingAddressId: billingAddress.id,

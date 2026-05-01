@@ -36,7 +36,6 @@ export default function EnrollmentManagementPage() {
     getTotalEnrollments();
   }, [user, getTotalEnrollments, router]);
 
-  // Filter enrollments based on search query
   const filteredEnrollments = useMemo(() => {
     const enrollments = studentEnrollments || [];
     if (!search) return enrollments;
@@ -70,7 +69,7 @@ export default function EnrollmentManagementPage() {
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8 space-y-6">
       {/* Header */}
-      <div className="flex flex-col  md:items-start justify-between gap-4">
+      <div className="flex flex-col md:items-start gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight mb-3">
             Enrollment Management
@@ -80,7 +79,6 @@ export default function EnrollmentManagementPage() {
           </p>
         </div>
 
-        {/* Search Input */}
         <input
           type="text"
           placeholder="Search by student, email, or course..."
@@ -98,6 +96,9 @@ export default function EnrollmentManagementPage() {
               <TableHead>Student</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Course</TableHead>
+              <TableHead>Score</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Eligible</TableHead>
               <TableHead>Enrolled At</TableHead>
             </TableRow>
           </TableHeader>
@@ -105,29 +106,61 @@ export default function EnrollmentManagementPage() {
           <TableBody>
             {filteredEnrollments.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center py-10">
+                <TableCell colSpan={8} className="text-center py-10">
                   No enrolled students found.
                 </TableCell>
               </TableRow>
             ) : (
-              filteredEnrollments.map((enrollment) => (
-                <TableRow key={enrollment.id}>
-                  <TableCell>
-                    {enrollment.user?.fullName || enrollment.userId}
-                  </TableCell>
-                  <TableCell>{enrollment.user?.email || "—"}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">
-                      {enrollment.course?.title || enrollment.courseId}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {enrollment.enrolledAt
-                      ? new Date(enrollment.enrolledAt).toLocaleDateString()
-                      : "—"}
-                  </TableCell>
-                </TableRow>
-              ))
+              filteredEnrollments.map((enrollment) => {
+                const quiz = enrollment.quiz;
+                const score = quiz?.score;
+                const passed = quiz?.passed;
+
+                return (
+                  <TableRow key={enrollment.id}>
+                    <TableCell>
+                      {enrollment.user?.fullName || enrollment.userId}
+                    </TableCell>
+
+                    <TableCell>{enrollment.user?.email || "—"}</TableCell>
+
+                    <TableCell>
+                      <Badge variant="secondary">
+                        {enrollment.course?.title || enrollment.courseId}
+                      </Badge>
+                    </TableCell>
+
+                    {/* SCORE */}
+                    <TableCell>{score != null ? `${score}%` : "—"}</TableCell>
+
+                    {/* STATUS */}
+                    <TableCell>
+                      {passed ? (
+                        <Badge className="bg-green-500">Passed</Badge>
+                      ) : score != null ? (
+                        <Badge variant="destructive">Failed</Badge>
+                      ) : (
+                        <Badge variant="outline">Not Attempted</Badge>
+                      )}
+                    </TableCell>
+
+                    {/* ELIGIBILITY */}
+                    <TableCell>
+                      {passed ? (
+                        <Badge className="bg-blue-500">Eligible</Badge>
+                      ) : (
+                        <Badge variant="outline">Not Eligible</Badge>
+                      )}
+                    </TableCell>
+
+                    <TableCell>
+                      {enrollment.enrolledAt
+                        ? new Date(enrollment.enrolledAt).toLocaleDateString()
+                        : "—"}
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>

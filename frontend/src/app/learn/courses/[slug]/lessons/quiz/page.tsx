@@ -18,12 +18,15 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/AuthProvider";
 import Image from "next/image";
 import useBilling from "@/hooks/useBilling";
+import useEnrollment from "@/hooks/useEnrollment";
+import { Role } from "@/lib/types/user.types";
 
 function QuizPage() {
   const { user } = useAuth();
   const param = useParams();
   const slug = String(param.slug);
   const router = useRouter();
+  const { getStudentCourses } = useEnrollment();
 
   const { loading: courseLoading, course, fetchCourseBySlug } = useCourses();
   const {
@@ -37,6 +40,7 @@ function QuizPage() {
   } = useQuiz();
 
   const { billingAddress, getBillingAddress } = useBilling();
+  const [accessChecked, setAccessChecked] = useState(false);
 
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<
@@ -45,9 +49,41 @@ function QuizPage() {
   const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchCourseBySlug(slug);
-    getBillingAddress();
-  }, [slug, fetchCourseBySlug, getBillingAddress]);
+    if (!user) return;
+    if (user.role !== Role.STUDENT) {
+      router.replace("/learn");
+      return;
+    }
+
+    let active = true;
+    async function loadEnrolledCourse() {
+      const studentCourses = await getStudentCourses();
+      if (!active) return;
+
+      if (!studentCourses?.some((item) => item.slug === slug)) {
+        router.replace(`/learn/catalog/${slug}`);
+        return;
+      }
+
+      const enrolledCourse = await fetchCourseBySlug(slug);
+      if (!active || !enrolledCourse) return;
+
+      await getBillingAddress();
+      if (active) setAccessChecked(true);
+    }
+
+    void loadEnrolledCourse();
+    return () => {
+      active = false;
+    };
+  }, [
+    user,
+    slug,
+    router,
+    getStudentCourses,
+    fetchCourseBySlug,
+    getBillingAddress,
+  ]);
 
   useEffect(() => {
     if (course?.id) {
@@ -91,7 +127,7 @@ function QuizPage() {
 
   const loading = courseLoading || quizLoading;
 
-  if (loading || !courseQuiz) {
+  if (loading || !accessChecked || !courseQuiz) {
     return <QuizSkeleton />;
   }
 

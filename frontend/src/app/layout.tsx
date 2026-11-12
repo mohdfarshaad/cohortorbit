@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cohort Orbit",
+  title: "Cohort",
   description: "Powered by Zyverse Production",
 };
 

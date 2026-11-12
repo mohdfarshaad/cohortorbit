@@ -18,12 +18,27 @@ type AuthContextType = {
   user: User | null;
   loading: boolean;
   error: string | null;
-  register: (data: RegisterDTO) => Promise<void>;
-  login: (data: LoginDTO) => Promise<void>;
+  register: (data: RegisterDTO, next?: string | null) => Promise<void>;
+  login: (data: LoginDTO, next?: string | null) => Promise<void>;
   logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+function getStudentDestination(role: Role, next?: string | null) {
+  if (role === Role.STUDENT && next) {
+    try {
+      const destination = new URL(next, window.location.origin);
+      if (destination.origin === window.location.origin) {
+        return `${destination.pathname}${destination.search}${destination.hash}`;
+      }
+    } catch {
+      return "/learn";
+    }
+  }
+
+  return role === Role.INSTRUCTOR ? "/studio" : "/learn";
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -31,13 +46,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const isMounted = useRef(true);
-
-  useEffect(() => {
-    isMounted.current = true;
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
 
   const logout = useCallback(async () => {
     try {
@@ -56,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (skipLoading = false) => {
       if (typeof window !== "undefined") {
         const path = window.location.pathname;
-        if (path === "/login" || path === "/register") {
+        if (path === "/auth/login" || path === "/auth/register") {
           setLoading(false);
           return;
         }
@@ -74,19 +82,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           setUser(null);
         }
-      } catch (error) {
-        console.error("Auth error", error);
+      } catch {
         if (!isMounted.current) return;
         setUser(null);
-
-        if (window.location.pathname !== "/login") {
-          router.replace("/login");
-        }
       } finally {
         if (!skipLoading && isMounted.current) setLoading(false);
       }
     },
-    [router],
+    [],
   );
 
   // Initial load
@@ -95,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [fetchUser]);
 
   // --- Register ---
-  const register = async (data: RegisterDTO) => {
+  const register = async (data: RegisterDTO, next?: string | null) => {
     setError(null);
     const res = await AuthAPI.register(data);
     if (!res) {
@@ -109,15 +112,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     setUser(userRes.data);
-    if (userRes.data.role === Role.INSTRUCTOR) {
-      router.replace("/studio");
-    } else {
-      router.replace("/learn");
-    }
+    router.replace(getStudentDestination(userRes.data.role, next));
   };
 
   // --- Login ---
-  const login = async (data: LoginDTO) => {
+  const login = async (data: LoginDTO, next?: string | null) => {
     setError(null);
     const res = await AuthAPI.login(data);
 
@@ -134,11 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setUser(userRes.data);
 
-    if (userRes.data.role === Role.INSTRUCTOR) {
-      router.replace("/studio");
-    } else {
-      router.replace("/learn");
-    }
+    router.replace(getStudentDestination(userRes.data.role, next));
   };
   const value = {
     user,

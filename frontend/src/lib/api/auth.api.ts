@@ -7,13 +7,16 @@ export const AuthAPI = {
     http("/auth/register", {
       method: "POST",
       body: JSON.stringify(data),
+      authFailure: "ignore",
     }),
   login: (data: LoginDTO): Promise<ApiResponse<User>> =>
     http("/auth/login", {
       method: "POST",
       body: JSON.stringify(data),
+      authFailure: "ignore",
     }),
   refresh: () => http("/auth/refresh"),
-  me: (): Promise<ApiResponse<User>> => http("/auth/me"),
+  me: (): Promise<ApiResponse<User>> =>
+    http("/auth/me", { authFailure: "ignore" }),
   logout: () => http("/auth/logout", { method: "POST" }),
 };

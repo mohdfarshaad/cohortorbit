@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Mail, Lock, Loader2, Eye, EyeClosed } from "lucide-react";
@@ -16,8 +16,15 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordShow, setPasswordShow] = useState(false);
+  const [nextQuery, setNextQuery] = useState("");
 
   const { login } = useAuth();
+
+  useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next) setNextQuery(`?next=${encodeURIComponent(next)}`);
+  }, []);
+
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -35,7 +42,8 @@ export function LoginForm() {
     }
 
     try {
-      await login({ email, password });
+      const next = new URLSearchParams(window.location.search).get("next");
+      await login({ email, password }, next);
       toast.success("Login Successful!");
     } catch (err) {
       console.error(err);
@@ -155,7 +163,7 @@ export function LoginForm() {
           Dont have an account?{" "}
         </p>
         <Link
-          href="/register"
+          href={`/register${nextQuery}`}
           className="text-l  hover:underline font-medium text-white"
         >
           Register

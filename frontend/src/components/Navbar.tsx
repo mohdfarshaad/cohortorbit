@@ -26,17 +26,50 @@ export function Navbar() {
 
   const pathname = usePathname();
 
-  const navLinks = [
-    { label: "Browse", href: "/learn/catalog" },
-    { label: "My Learning", href: "/learn/courses" },
-  ];
-
-  if (!user || loading) {
+  if (loading) {
     return <NavbarSkeleton />;
+  }
+
+  if (!user) {
+    return (
+      <header className="sticky top-0 z-40 w-full border-b bg-background/95 px-4 backdrop-blur md:px-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4">
+          <Link
+            href="/learn"
+            className="whitespace-nowrap text-lg font-semibold tracking-tight"
+          >
+            Cohort
+          </Link>
+
+          <nav className="flex items-center gap-2 sm:gap-4">
+            <Link
+              href="/learn/catalog"
+              className={`hidden rounded-md px-3 py-2 text-sm font-medium transition-colors sm:inline-flex ${
+                pathname.startsWith("/learn/catalog")
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+              }`}
+            >
+              Browse courses
+            </Link>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/login">Sign in</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/register">Get started</Link>
+            </Button>
+          </nav>
+        </div>
+      </header>
+    );
   }
 
   const isInstructor = user.role === Role.INSTRUCTOR;
   const isStudent = user.role === Role.STUDENT;
+  const navLinks = [
+    { label: "Browse", href: "/learn/catalog" },
+    { label: "My learning", href: "/learn/courses" },
+  ];
   const getUserInitials = () => {
     if (!user?.fullName) return "U";
     return user.fullName
@@ -62,7 +95,7 @@ export function Navbar() {
               href="/learn"
               className="text-lg font-semibold tracking-tight whitespace-nowrap"
             >
-              Cohort Orbit
+              Cohort
             </Link>
           )}
         </div>
@@ -81,7 +114,7 @@ export function Navbar() {
   ${
     isActive
       ? "bg-accent text-accent-foreground border border-border"
-      : "text-muted-foreground hover:text-black hover:bg-accent"
+      : "text-muted-foreground hover:text-foreground hover:bg-accent"
   }`}
                   >
                     {link.label}

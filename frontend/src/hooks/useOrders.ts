@@ -17,8 +17,17 @@ function useOrder() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [order, setOrder] = useState<Order | null>(null);
 
+  const getAllOrders = useCallback(async () => {
+    const res = await run<ApiResponse<Order[]>>(() => OrderAPI.getAllOrders());
+
+    if (!res) return [];
+
+    setOrders(res.data);
+    return res.data;
+  }, [run]);
+
   const getUserOrders = useCallback(async () => {
-    const res = await run<ApiResponse<Order[]>>(() => OrderAPI.getUserOrders());
+    const res = await run<ApiResponse<Order[]>>(() => OrderAPI.getAllOrders());
 
     if (!res) return [];
 
@@ -106,6 +115,7 @@ function useOrder() {
     loading,
     error,
 
+    getAllOrders,
     getUserOrders,
     getOrderById,
     createOrder,

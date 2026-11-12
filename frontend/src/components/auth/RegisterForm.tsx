@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/providers/AuthProvider";
+import { Role } from "@/lib/types/user.types";
 import Link from "next/link";
 
 export function RegisterForm() {
@@ -24,8 +25,15 @@ export function RegisterForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordShow, setPasswordShow] = useState(false);
+  const [nextQuery, setNextQuery] = useState("");
+  const [role, setRole] = useState<Role>(Role.STUDENT);
 
   const { register } = useAuth();
+
+  useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (next) setNextQuery(`?next=${encodeURIComponent(next)}`);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -44,7 +52,8 @@ export function RegisterForm() {
     }
 
     try {
-      await register({ fullName, email, password });
+      const next = new URLSearchParams(window.location.search).get("next");
+      await register({ fullName, email, password, role }, next);
       toast.success("Register Successful!");
     } catch (err) {
       console.error(err);
@@ -76,7 +85,7 @@ export function RegisterForm() {
               <Input
                 id="fullName"
                 name="fullName"
-                type="fullName"
+                type="text"
                 placeholder=""
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -84,6 +93,27 @@ export function RegisterForm() {
                 required
               />
             </div>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="role" className="text-sm font-medium text-white">
+              I&apos;m here to
+            </Label>
+            <select
+              id="role"
+              name="role"
+              value={role}
+              onChange={(event) =>
+                setRole(
+                  event.target.value === Role.INSTRUCTOR
+                    ? Role.INSTRUCTOR
+                    : Role.STUDENT,
+                )
+              }
+              className="h-11 rounded-md border border-input bg-background px-3 text-sm text-foreground"
+            >
+              <option value={Role.STUDENT}>Learn as a student</option>
+              <option value={Role.INSTRUCTOR}>Teach as an instructor</option>
+            </select>
           </div>
           {/* Email Field */}
           <div className="grid gap-2">
@@ -160,10 +190,10 @@ export function RegisterForm() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Signing in...
+                Creating account...
               </>
             ) : (
-              "Sign In"
+              "Create account"
             )}
           </Button>
         </div>
@@ -179,7 +209,10 @@ export function RegisterForm() {
         <p className="text-l  hover:underline font-medium">
           Already have an account?
         </p>
-        <Link href="/login" className="text-l  hover:underline font-medium">
+        <Link
+          href={`/login${nextQuery}`}
+          className="text-l  hover:underline font-medium"
+        >
           Login
         </Link>
       </div>

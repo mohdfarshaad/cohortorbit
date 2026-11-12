@@ -1,70 +1,110 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-export const PUBLIC_ROUTES = ["/login", "/register", "/landing"];
-const PROTECTED_ROUTES = ["/learn", "/studio"];
+export const PUBLIC_ROUTES = ["/login", "/register", "/landing", "/learn", "/learn/catalog"];
+
+const PROTECTED_ROUTES = ["/learn/courses", "/learn/settings", "/studio"];
 
 const AUTH_COOKIE_NAME = "accessToken";
 const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+function matchesRoute(pathname: string, route: string) {
+  return pathname === route || pathname.startsWith(`${route}/`);
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
 
-  const isPublic = PUBLIC_ROUTES.includes(pathname);
-  const isProtected = PROTECTED_ROUTES.some((route) =>
-    pathname.startsWith(route),
-  );
+  const isPublic = PUBLIC_ROUTES.some((route) => matchesRoute(pathname, route));
 
-  // No token on protected route → redirect to login
-  if (isProtected && !token) {
-    return NextResponse.redirect(new URL("/login", request.url));
+  const isOrderRoute =
+    pathname.startsWith("/learn/catalog/") && pathname.endsWith("/order");
+  const isProtected =
+    PROTECTED_ROUTES.some((route) => matchesRoute(pathname, route)) ||
+    isOrderRoute;
+
+  // Public pages are accessible without authentication.
+  if (!token) {
+    if (isProtected) {
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    return NextResponse.next();
   }
 
-  // If token exists, validate it
-  if (token) {
-    let role: string | null = null;
-    let isValid = false;
+  // Validate the existing token.
+  let role: string | null = null;
+  let isValid = false;
 
-    try {
-      // Call the backend's /auth/me endpoint, forwarding the cookie
-      const meResponse = await fetch(`${BACKEND_API_URL}/auth/me`, {
-        headers: {
-          Cookie: request.headers.get("cookie") || "",
-        },
-      });
-
-      if (meResponse.ok) {
-        const data = await meResponse.json();
-        // Adjust this based on your actual response structure
-        // Your backend returns: { statusCode: 200, data: { role: ... } }
-        role = data.data?.role;
-        isValid = true;
-      }
-    } catch (err) {
-      console.error("Token validation failed:", err);
+  try {
+    if (!BACKEND_API_URL) {
+      throw new Error("NEXT_PUBLIC_API_URL is not configured");
     }
 
-    if (!isValid) {
-      // Token invalid – clear the cookie and redirect to login
-      const response = NextResponse.redirect(new URL("/login", request.url));
-      response.cookies.set(AUTH_COOKIE_NAME, "", { maxAge: -1, path: "/" });
-      return response;
-    }
+    const meResponse = await fetch(`${BACKEND_API_URL}/auth/me`, {
+      headers: {
+        Cookie: request.headers.get("cookie") || "",
+      },
+      cache: "no-store",
+    });
 
-    // If on a public route, redirect to the correct dashboard
-    if (isPublic) {
-      const dashboard = role === "INSTRUCTOR" ? "/studio" : "/learn";
-      return NextResponse.redirect(new URL(dashboard, request.url));
+    if (meResponse.ok) {
+      const data = await meResponse.json();
+      role = data.data?.role ?? null;
+      isValid = true;
     }
+  } catch (error) {
+    console.error("Token validation failed:", error);
+  }
 
-    // Prevent role mismatch (optional but recommended)
-    if (pathname.startsWith("/learn") && role === "INSTRUCTOR") {
-      return NextResponse.redirect(new URL("/studio", request.url));
-    }
-    if (pathname.startsWith("/studio") && role !== "INSTRUCTOR") {
-      return NextResponse.redirect(new URL("/learn", request.url));
-    }
+  if (!isValid) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", `${pathname}${request.nextUrl.search}`);
+    const response = isProtected
+      ? NextResponse.redirect(loginUrl)
+      : NextResponse.next();
+
+    response.cookies.set(AUTH_COOKIE_NAME, "", {
+      maxAge: 0,
+      path: "/",
+    });
+
+    return response;
+  }
+
+  // Redirect authenticated users away from login/register pages.
+  if (pathname === "/login" || pathname === "/register") {
+    const dashboard = role === "INSTRUCTOR" ? "/studio" : "/learn";
+
+    return NextResponse.redirect(new URL(dashboard, request.url));
+  }
+
+  if (
+    (matchesRoute(pathname, "/learn/courses") ||
+      matchesRoute(pathname, "/learn/settings") ||
+      isOrderRoute) &&
+    role !== "STUDENT"
+  ) {
+    return NextResponse.redirect(
+      new URL(role === "INSTRUCTOR" ? "/studio" : "/login", request.url),
+    );
+  }
+
+  // Allow public catalog pages for every visitor, including authenticated users.
+  if (isPublic) {
+    return NextResponse.next();
+  }
+
+  // Enforce role-based access for protected areas.
+  if (matchesRoute(pathname, "/learn/settings") && role === "INSTRUCTOR") {
+    return NextResponse.redirect(new URL("/studio", request.url));
+  }
+
+  if (matchesRoute(pathname, "/studio") && role !== "INSTRUCTOR") {
+    return NextResponse.redirect(new URL("/learn", request.url));
   }
 
   return NextResponse.next();

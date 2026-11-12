@@ -26,14 +26,19 @@ and data-backed pages.
 
 ## Routes
 
-- Public: `/landing`, `/login`, `/register`.
-- Student: `/learn`, `/learn/courses`, `/learn/catalog`, course/lesson/quiz
-  pages, and `/learn/settings`.
+- Public: `/learn`, `/learn/catalog`, and published course pages under
+  `/learn/catalog/[slug]`; visitors can browse without an account.
+- Account: `/login` and `/register`. A protected destination is preserved
+  through sign-in and registration.
+- Student: `/learn/courses`, enrolled course/lesson/quiz pages, checkout, and
+  `/learn/settings`.
 - Instructor: `/studio`, course create/edit pages, `/studio/enrollment`, and
   `/studio/settings`.
 
-The `/` route redirects to `/landing`. See the [API reference](../docs/API.md)
-and [Architecture](../docs/ARCHITECTURE.md) for backend integration and auth
+The `/` route redirects to `/learn`. Course pages and the player use the
+existing API hooks; client-side access checks do not replace backend
+authorization. See the [API reference](../docs/API.md) and
+[Architecture](../docs/ARCHITECTURE.md) for backend integration and auth
 behavior.
 
 ## Commands

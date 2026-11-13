@@ -16,6 +16,7 @@ const app = express();
 const allowedOrigins = [
   "https://cohortorbit.zyverce.com",
   "http://localhost:3000",
+  "exp://10.247.115.208:8081",
 ];
 
 app.use(

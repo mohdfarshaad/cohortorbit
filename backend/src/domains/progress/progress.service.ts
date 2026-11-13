@@ -55,6 +55,9 @@ class ProgressService {
       courseId,
       totalLessons: total,
       completedLessons,
+      completedLessonIds: lessons
+        .filter((lesson) => lesson.progress[0]?.completed)
+        .map((lesson) => lesson.id),
       percentage,
       currentLessonId: currentLesson?.id ?? null,
     };

@@ -156,10 +156,6 @@ class EnrollmentService {
       },
     });
 
-    if (!enrollments || enrollments.length === 0) {
-      throw ApiError.notFound("Student is not enrolled in any courses");
-    }
-
     const courses = enrollments
       .map((e) => e.course)
       .filter((c): c is NonNullable<typeof c> => Boolean(c));

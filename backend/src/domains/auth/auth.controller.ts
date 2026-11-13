@@ -3,7 +3,6 @@ import type { Request, Response, NextFunction, CookieOptions } from "express";
 import AuthService from "./auth.service.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import { verifyAccessToken } from "../../utils/token.js";
 import { loginSchema, registerSchema } from "./auth.schema.js";
 
 const isProd = process.env.NODE_ENV === "production";
@@ -50,7 +49,13 @@ class AuthController {
         role: user.role,
       };
 
-      return res.json(new ApiResponse(200, userData, "Login Successful"));
+      return res.json(
+        new ApiResponse(
+          200,
+          { user: userData, accessToken, refreshToken },
+          "Login Successful",
+        ),
+      );
     } catch (error) {
       next(error);
     }
@@ -83,7 +88,13 @@ class AuthController {
 
       console.log("User Data: ", userData);
 
-      return res.json(new ApiResponse(200, userData, "Register Successful"));
+      return res.json(
+        new ApiResponse(
+          200,
+          { user: userData, accessToken, refreshToken },
+          "Register Successful",
+        ),
+      );
     } catch (error) {
       next(error);
     }
@@ -91,17 +102,7 @@ class AuthController {
 
   logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const refreshToken = req.cookies?.refreshToken;
-
-      if (refreshToken) {
-        const token = req.cookies.accessToken;
-        if (token) {
-          const payload = verifyAccessToken(token);
-          if (payload?.id) {
-            await this.authService.logout(payload.id);
-          }
-        }
-      }
+      await this.authService.logout(req.user?.id!);
 
       res.clearCookie("accessToken", cookieOptions);
       res.clearCookie("refreshToken", refreshCookieOptions);
@@ -114,19 +115,7 @@ class AuthController {
 
   getProfile = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = req.cookies?.accessToken;
-
-      if (!token) {
-        return next(ApiError.unauthorized("No token found"));
-      }
-
-      const payload = verifyAccessToken(token);
-
-      if (!payload?.id) {
-        return next(ApiError.unauthorized("Invalid token"));
-      }
-
-      const user = await this.authService.getProfile(payload.id);
+      const user = await this.authService.getProfile(req.user?.id!);
 
       return res.json(
         new ApiResponse(200, user, "User retrieved successfully"),
@@ -138,14 +127,18 @@ class AuthController {
 
   refresh = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const refreshToken = req.cookies?.refreshToken;
+      const refreshToken = req.cookies?.refreshToken ?? req.body?.refreshToken;
 
       const { accessToken } = await this.authService.refresh(refreshToken);
 
       res.cookie("accessToken", accessToken, cookieOptions);
 
       return res.json(
-        new ApiResponse(200, {}, "Access token refreshed successfully"),
+        new ApiResponse(
+          200,
+          { accessToken },
+          "Access token refreshed successfully",
+        ),
       );
     } catch (error) {
       next(error);

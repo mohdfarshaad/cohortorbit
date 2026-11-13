@@ -97,6 +97,15 @@ class AuthService {
   async getProfile(userId: string) {
     const user = await prisma.user.findUnique({
       where: { id: userId, isActive: true },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        role: true,
+        avatarUrl: true,
+        phone: true,
+        createdAt: true,
+      },
     });
 
     if (!user) {

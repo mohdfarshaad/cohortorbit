@@ -89,7 +89,6 @@ export default function OrdersPage() {
   const { user } = useAuth();
   const router = useRouter();
 
-  // Implement getAllOrders() in your admin order hook/API.
   const { orders, getAllOrders, loading: orderLoading } = useOrder();
 
   const [search, setSearch] = useState("");

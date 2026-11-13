@@ -8,11 +8,11 @@ const passwordHash = await bcrypt.hash("bl9saW1pdD0xJmNvbm5lY3Rfd", 10);
 
 async function main() {
   const instructor1 = await prisma.user.upsert({
-    where: { email: "farseenahmedkk@gmail.com" },
+    where: { email: "john@academy.dev" },
     update: {},
     create: {
-      fullName: "Farseen Ahamed",
-      email: "farseenahmedkk@gmail.com",
+      fullName: "John Doe",
+      email: "john@academy.dev",
       hashedPassword: passwordHash,
       role: Role.INSTRUCTOR,
       avatarUrl: null,
@@ -21,11 +21,11 @@ async function main() {
   });
 
   const instructor2 = await prisma.user.upsert({
-    where: { email: "sabahsamed@gmail.com" },
+    where: { email: "alice@academy.dev" },
     update: {},
     create: {
-      fullName: "Sabah Samad",
-      email: "sabahsamed@gmail.com",
+      fullName: "Alice Academy",
+      email: "alice@academy.dev",
       hashedPassword: passwordHash,
       role: Role.INSTRUCTOR,
       avatarUrl: null,

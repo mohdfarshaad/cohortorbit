@@ -7,6 +7,15 @@ import { createOrderSchema, verifyOrderSchema } from "./order.schema.js";
 class OrderController {
   constructor(private readonly orderService: OrderService) {}
 
+  getAllOrders = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const orders = await this.orderService.getAllOrders();
+      res.json(new ApiResponse(200, orders, "Orders fetched successfully"));
+    } catch (error) {
+      next(error);
+    }
+  };
+
   getUserOrders = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = req.user?.id!;
@@ -26,7 +35,11 @@ class OrderController {
     }
   };
 
-  createRazorpayOrder = async (req: Request, res: Response, next: NextFunction) => {
+  createRazorpayOrder = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
     try {
       const userId = req.user?.id!;
       const dto = createOrderSchema.parse(req.body);
@@ -53,14 +66,12 @@ class OrderController {
       await this.orderService.handleWebhook(req.body, signature);
       res.status(200).json({ received: true });
     } catch (error) {
-      res
-        .status(400)
-        .json({
-          error:
-            error instanceof Error
-              ? error.message
-              : "Razorpay Webhook Verification Failed",
-        });
+      res.status(400).json({
+        error:
+          error instanceof Error
+            ? error.message
+            : "Razorpay Webhook Verification Failed",
+      });
     }
   };
 

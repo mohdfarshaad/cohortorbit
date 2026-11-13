@@ -20,6 +20,12 @@ class OrderService {
     });
   };
 
+  getAllOrders = async () => {
+    return prisma.order.findMany({
+      include: { course: true },
+    });
+  };
+
   getOrder = async (id: string) => {
     return prisma.order.findUnique({
       where: { id },

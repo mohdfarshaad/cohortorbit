@@ -18,8 +18,10 @@ export interface CreateOrderResponse {
 export const OrderAPI = {
   getOrderById: (orderId: string) =>
     http<ApiResponse<Order>>(`/orders/${orderId}/`, { method: "GET" }),
-  
-  getAllOrders: () => http<ApiResponse<Order[]>>(`/orders`, { method: "GET" }),
+
+  getUserOrders: () => http<ApiResponse<Order[]>>(`/orders`, { method: "GET" }),
+
+  getAllOrders: () => http<ApiResponse<Order[]>>(`/`, { method: "GET" }),
 
   CreateOrder: (data: CreateOrderDTO) =>
     http<ApiResponse<CreateOrderResponse>>(`/orders`, {

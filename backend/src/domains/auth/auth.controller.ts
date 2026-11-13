@@ -81,6 +81,8 @@ class AuthController {
         role: user.role,
       };
 
+      console.log("User Data: ", userData);
+
       return res.json(new ApiResponse(200, userData, "Register Successful"));
     } catch (error) {
       next(error);

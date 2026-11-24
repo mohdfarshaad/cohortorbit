@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "@/config/brand";
 import { GraduationCap } from "lucide-react";
 
 function Footer() {
@@ -8,7 +9,7 @@ function Footer() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 font-semibold text-lg">
             <GraduationCap className="h-5 w-5 text-primary" />
-            Cohort
+            {BRAND_NAME}
           </div>
           <p className="text-sm text-muted-foreground max-w-xs">
             Courses, cohorts, and live learning with instructors who do the

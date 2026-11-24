@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MessageSquare, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
+import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { RatingStars } from "@/components/reviews/RatingStars";
 import { ReviewDialog } from "@/components/reviews/ReviewDialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

@@ -26,7 +26,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
+import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import UploadMediaDialog from "@/components/lesson/UploadMediaDialog";
 import LessonCreateEditDialog from "@/components/lesson/LessonCreateEditDialog";
 import { LessonItem } from "@/components/lesson/LessonItem";
@@ -37,7 +37,7 @@ import PublishBadge from "@/components/course/PublishBadge";
 import useCourses from "@/hooks/useCourses";
 import useLessons from "@/hooks/useLessons";
 import useModules from "@/hooks/useModules";
-import QuizCreateEditDialog from "@/components/QuizCreateEditDialog";
+import QuizCreateEditDialog from "@/components/creator/QuizCreateEditDialog";
 import useQuiz from "@/hooks/useQuiz";
 import {
   Collapsible,

@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
-import { AppSidebar } from "@/components/AppSidebar";
-import { InstructorNavbar } from "@/components/InstructorNavbar";
+import { AppSidebar } from "@/components/creator/AppSidebar";
+import { InstructorNavbar } from "@/components/creator/InstructorNavbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { Role } from "@/lib/types/user.types";
 import { useAuth } from "@/providers/AuthProvider";

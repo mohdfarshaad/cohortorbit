@@ -20,7 +20,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { ModeToggle } from "@/components/ModeToggle";
+import { ModeToggle } from "@/components/settings/ModeToggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -37,6 +37,7 @@ import useWishlist from "@/hooks/useWishlist";
 import type { NavItem } from "@/lib/types/navigation.types";
 import { Role } from "@/lib/types/user.types";
 import { useAuth } from "@/providers/AuthProvider";
+import { BRAND_NAME } from "@/config/brand";
 
 const navItems: readonly NavItem[] = [
   { label: "Browse", href: "/learn/catalog", icon: Compass },
@@ -86,7 +87,7 @@ export function StudentNavbar() {
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <GraduationCap className="size-4" />
           </span>
-          <span className="text-lg">Cohort</span>
+          <span className="text-lg">{BRAND_NAME}</span>
         </Link>
 
         <nav className="hidden min-w-0 flex-1 items-center gap-1 md:flex">

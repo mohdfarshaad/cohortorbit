@@ -33,7 +33,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import DashboardSkeleton from "@/components/DashboardSkelton";
+import DashboardSkeleton from "@/components/creator/DashboardSkelton";
 import { LiveSessionCard } from "@/components/live/LiveSessionCard";
 import { OnboardingChecklist } from "@/components/onboarding/OnboardingChecklist";
 import useCohorts from "@/hooks/useCohorts";

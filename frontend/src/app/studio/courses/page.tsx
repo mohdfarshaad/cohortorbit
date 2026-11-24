@@ -7,10 +7,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Image from "next/image";
-import { Searchbar } from "@/components/Searchbar";
+import { Searchbar } from "@/components/common/Searchbar";
 import useCourses from "@/hooks/useCourses";
 import PublishBadge from "@/components/course/PublishBadge";
-import { CoursesSkeleton } from "@/components/CoursesSkelton";
+import { CoursesSkeleton } from "@/components/common/CoursesSkelton";
 
 export default function InstructorCoursesPage() {
   const {

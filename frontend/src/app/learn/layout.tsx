@@ -1,7 +1,7 @@
 "use client";
 
-import Footer from "@/components/Footer";
-import { StudentNavbar } from "@/components/StudentNavbar";
+import Footer from "@/components/common/Footer";
+import { StudentNavbar } from "@/components/learn/StudentNavbar";
 import { usePathname } from "next/navigation";
 import React from "react";
 

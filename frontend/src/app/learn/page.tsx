@@ -20,7 +20,7 @@ import {
 
 import { CohortProductCard } from "@/components/cohort/CohortProductCard";
 import { LearnCourseCard } from "@/components/learn/LearnCourseCard";
-import LearnPageSkeleton from "@/components/LearnPageSkelton";
+import LearnPageSkeleton from "@/components/learn/LearnPageSkelton";
 import { LiveSessionCard } from "@/components/live/LiveSessionCard";
 import { OnboardingChecklist } from "@/components/onboarding/OnboardingChecklist";
 import { Badge } from "@/components/ui/badge";

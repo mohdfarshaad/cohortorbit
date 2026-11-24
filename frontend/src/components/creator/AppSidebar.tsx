@@ -26,6 +26,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { BRAND_NAME } from "@/config/brand";
 
 const items = [
   { title: "Dashboard", url: "/studio", icon: Home },
@@ -59,7 +60,7 @@ export function AppSidebar() {
 
           <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
             <span className="truncate text-[15px] font-bold tracking-tight">
-              Cohort
+              {BRAND_NAME}
             </span>
             <span className="text-xs text-muted-foreground">
               Studio workspace

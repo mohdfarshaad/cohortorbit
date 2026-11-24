@@ -6,7 +6,7 @@ import Link from "next/link";
 import { BookOpen, CheckCircle2, Compass, Flame, LogIn, Sparkles, Users } from "lucide-react";
 
 import { LearnCourseCard } from "@/components/learn/LearnCourseCard";
-import { CoursesSkeleton } from "@/components/CoursesSkelton";
+import { CoursesSkeleton } from "@/components/common/CoursesSkelton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import useEnrollment from "@/hooks/useEnrollment";

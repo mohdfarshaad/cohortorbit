@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronDown, ExternalLink, LogOut, Settings } from "lucide-react";
 
-import { ModeToggle } from "@/components/ModeToggle";
+import { ModeToggle } from "@/components/settings/ModeToggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,7 +18,8 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/providers/AuthProvider";
-import Breadcrumbs from "../Breadcrumps";
+import Breadcrumbs from "../common/Breadcrumps";
+import { BRAND_NAME } from "@/config/brand";
 
 export function AdminNavbar() {
   const { user, logout } = useAuth();
@@ -42,7 +43,7 @@ export function AdminNavbar() {
             href="/admin"
             className="hidden shrink-0 text-lg font-semibold tracking-tight sm:block"
           >
-            Cohort Admin
+            {BRAND_NAME} Admin
           </Link>
 
           <Separator orientation="vertical" className="hidden h-6 sm:block" />

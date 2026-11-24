@@ -15,7 +15,7 @@ import {
 import { useParams, useRouter } from "next/navigation";
 
 import { LessonItem } from "@/components/lesson/LessonItem";
-import CourseViewSkeleton from "@/components/CourseViewSkelton";
+import CourseViewSkeleton from "@/components/common/CourseViewSkelton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";

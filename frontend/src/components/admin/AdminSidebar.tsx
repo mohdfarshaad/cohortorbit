@@ -22,6 +22,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import type { NavItem } from "@/lib/types/navigation.types";
+import { BRAND_NAME } from "@/config/brand";
 
 const adminItems: readonly NavItem[] = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard, exact: true },
@@ -49,7 +50,7 @@ export function AdminSidebar() {
 
           <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
             <span className="truncate text-[15px] font-bold tracking-tight">
-              Cohort
+              {BRAND_NAME}
             </span>
             <span className="text-xs text-muted-foreground">
               Platform workspace

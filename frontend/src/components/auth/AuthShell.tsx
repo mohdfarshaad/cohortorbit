@@ -4,8 +4,9 @@ import Link from "next/link";
 import { GraduationCap } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { ModeToggle } from "@/components/ModeToggle";
+import { ModeToggle } from "@/components/settings/ModeToggle";
 import { Button } from "@/components/ui/button";
+import { BRAND_NAME } from "@/config/brand";
 
 interface AuthShellProps {
   eyebrow?: string;
@@ -40,7 +41,7 @@ export function AuthShell({
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <GraduationCap className="size-5" />
           </span>
-          Cohort
+          {BRAND_NAME}
         </Link>
 
         <div className="flex items-center gap-1">

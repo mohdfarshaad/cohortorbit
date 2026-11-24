@@ -1,6 +1,6 @@
 "use client";
 
-import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
+import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import BillingModal from "@/components/settings/BillingModal";
 import PasswordModal from "@/components/settings/PasswordModal";
 import ProfileModal from "@/components/settings/ProfileModal";
@@ -33,7 +33,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { SettingsSkeleton } from "../../studio/settings/page";
-import { ModeToggle } from "@/components/ModeToggle";
+import { ModeToggle } from "@/components/settings/ModeToggle";
 import EmailVerifyModal from "@/components/settings/EmailVerifyModal";
 
 function SettingsPage() {

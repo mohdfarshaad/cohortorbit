@@ -1,8 +1,8 @@
 "use client";
 
-import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
+import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { CreatorProfileForm } from "@/components/creator/CreatorProfileForm";
-import { ModeToggle } from "@/components/ModeToggle";
+import { ModeToggle } from "@/components/settings/ModeToggle";
 import PasswordModal from "@/components/settings/PasswordModal";
 import ProfileModal from "@/components/settings/ProfileModal";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

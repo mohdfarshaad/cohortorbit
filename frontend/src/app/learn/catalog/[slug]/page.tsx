@@ -17,7 +17,7 @@ import {
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
-import CourseViewSkeleton from "@/components/CourseViewSkelton";
+import CourseViewSkeleton from "@/components/common/CourseViewSkelton";
 import { AddToCartButton } from "@/components/marketplace/AddToCartButton";
 import { WishlistButton } from "@/components/marketplace/WishlistButton";
 import { CourseReviews } from "@/components/reviews/CourseReviews";

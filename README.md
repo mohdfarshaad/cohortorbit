@@ -1,14 +1,47 @@
 # CohortOrbit
 
-CohortOrbit is a web learning platform with separate student and instructor
-experiences. Instructors can create and publish courses with lessons and quizzes;
-students can browse the catalog, enroll, follow lesson progress, and purchase
-courses through Razorpay.
+CohortOrbit is a web learning platform with separate student and instructor experiences. Instructors can create and publish courses with lessons and quizzes; students can browse the catalog, enroll, follow lesson progress, and purchase courses through Razorpay.
 
-![CohortOrbit sign-in page](docs/images/login-ui.png)
+**Live application:** [CohortOrbit](https://cohortorbit.zyverce.com)
 
-*Sign-in UI captured from a local frontend run. The screenshot verifies rendering
-only; authentication requires a running backend and configured database.*
+## Screenshots
+
+### Student experience
+
+**Home page**
+
+![CohortOrbit home page](docs/screenshots/learn/home.png)
+
+**Course details and enrollment**
+
+![CohortOrbit course details](docs/screenshots/learn/course-details.png)
+
+**Lesson player and learning progress**
+
+![CohortOrbit lesson player](docs/screenshots/learn/lesson-player.png)
+
+**Quiz interface**
+
+![CohortOrbit quiz interface](docs/screenshots/learn/quiz.png)
+
+**Checkout and payment success**
+
+![CohortOrbit payment success](docs/screenshots/learn/payment-success.png)
+
+### Instructor experience
+
+**Instructor dashboard**
+
+![CohortOrbit instructor dashboard](docs/screenshots/studio/dashboard-home.png)
+
+**Course editor**
+
+![CohortOrbit course editor](docs/screenshots/studio/courses.png)
+
+**Student Enrollments Viewer**
+
+![CohortOrbit course editor](docs/screenshots/studio/enrollments.png)
+
 
 ## What it includes
 

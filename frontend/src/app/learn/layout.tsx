@@ -1,7 +1,7 @@
 "use client";
 
 import Footer from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
+import { StudentNavbar } from "@/components/StudentNavbar";
 import { usePathname } from "next/navigation";
 import React from "react";
 
@@ -11,7 +11,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {!isLearningPlayer && <Navbar />}
+      {!isLearningPlayer && <StudentNavbar />}
       <main className="flex-1">{children}</main>
       {!isLearningPlayer && <Footer />}
     </div>

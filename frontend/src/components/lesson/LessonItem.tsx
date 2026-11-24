@@ -9,9 +9,9 @@ import { VideoPreviewDialog } from "./VideoPreviewDialog";
 interface LessonItemProps {
   id: string;
   title: string;
-  description: string;
+  description?: string | null;
   order: number;
-  videoUrl?: string;
+  videoUrl?: string | null;
   actions?: ReactNode;
 }
 
@@ -24,13 +24,19 @@ export function LessonItem({
 }: LessonItemProps) {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
 
-  const getThumbnail = (url?: string) => {
-    if (!url) return null;
+  const isDirectVideo = Boolean(
+    videoUrl && /\.(mp4|mov|webm)(\?|#|$)/i.test(videoUrl),
+  );
+
+  const getThumbnail = (url?: string | null) => {
+    if (!url || !isDirectVideo) return null;
 
     return url
       .replace("/video/upload/", "/video/upload/so_1/")
       .replace(/\.(mp4|mov|webm)$/, ".jpg");
   };
+
+  const thumbnailUrl = getThumbnail(videoUrl);
 
   return (
     <>
@@ -38,15 +44,15 @@ export function LessonItem({
         variant="outline"
         className="group cursor-pointer overflow-hidden rounded-xl transition hover:shadow-xl"
         onClick={() => {
-          if (videoUrl) setIsVideoModalOpen(true);
+          if (isDirectVideo) setIsVideoModalOpen(true);
         }}
       >
         <div className="flex items-center justify-between w-full gap-2 md:gap-4 p-2 md:p-4">
           {/* Thumbnail - Smaller on mobile */}
           <div className="relative w-20 h-16 md:w-40 md:h-24 shrink-0 overflow-hidden rounded-md bg-muted">
-            {videoUrl ? (
+            {thumbnailUrl ? (
               <Image
-                src={getThumbnail(videoUrl)!}
+                src={thumbnailUrl}
                 alt={title}
                 fill
                 className="object-cover"
@@ -80,7 +86,7 @@ export function LessonItem({
         </div>
       </Item>
 
-      {videoUrl && (
+      {isDirectVideo && videoUrl && (
         <VideoPreviewDialog
           title={title}
           videoUrl={videoUrl}

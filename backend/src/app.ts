@@ -10,6 +10,14 @@ import quizRouter from "./domains/quiz/quiz.router.js";
 import userRouter from "./domains/user/user.routes.js";
 import OrderRouter from "./domains/order/order.routes.js";
 import BillingRouter from "./domains/billing/billing.routes.js";
+import cartRouter from "./domains/cart/cart.routes.js";
+import wishlistRouter from "./domains/wishlist/wishlist.routes.js";
+import reviewRouter from "./domains/review/review.routes.js";
+import moduleRouter from "./domains/module/module.routes.js";
+import communityRouter from "./domains/community/community.routes.js";
+import cohortRouter from "./domains/cohort/cohort.routes.js";
+import liveSessionRouter from "./domains/live-session/liveSession.routes.js";
+import adminRouter from "./domains/admin/admin.routes.js";
 
 const app = express();
 
@@ -43,6 +51,14 @@ app.use("/api/v1/progress", progressRouter);
 app.use("/api/v1/orders", OrderRouter);
 app.use("/api/v1/billing", BillingRouter);
 app.use("/api/v1/quiz", quizRouter);
+app.use("/api/v1/cart", cartRouter);
+app.use("/api/v1/wishlist", wishlistRouter);
+app.use("/api/v1/reviews", reviewRouter);
+app.use("/api/v1/modules", moduleRouter);
+app.use("/api/v1/community", communityRouter);
+app.use("/api/v1/cohorts", cohortRouter);
+app.use("/api/v1/live-sessions", liveSessionRouter);
+app.use("/api/v1/admin", adminRouter);
 
 export default app;
 1;

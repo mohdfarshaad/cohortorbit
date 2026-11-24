@@ -4,21 +4,16 @@ import LessonController from "./lesson.controller.js";
 import { isInstructor, verifyJWT } from "../../middlewares/auth.middleware.js";
 import { uploadLessonAssets } from "../../utils/multer.js";
 
-
 const router = Router();
 const service = new LessonService();
 const controller = new LessonController(service);
 
-// Get all lessons of a course
+router.get("/course/:courseId", verifyJWT, controller.getLessonsByCourse);
+router.get("/item/:lessonId", verifyJWT, controller.getLessonById);
 router.get("/:courseId", verifyJWT, controller.getLessonsByCourse);
 
-// Get lesson by ID
-router.get("/:lessonId", verifyJWT, controller.getLessonById);
-
-// Create lesson
 router.post("/:courseId", verifyJWT, isInstructor, controller.createLesson);
 
-// Upload Lesson Video
 router.post(
   "/:lessonId/video",
   verifyJWT,
@@ -27,10 +22,18 @@ router.post(
   LessonController.uploadLessonVideo,
 );
 
-// Update lesson
-router.put("/:lessonId", verifyJWT, isInstructor, controller.updateLesson);
+router.post(
+  "/:lessonId/resource",
+  verifyJWT,
+  isInstructor,
+  uploadLessonAssets.fields([
+    { name: "resource", maxCount: 1 },
+    { name: "file", maxCount: 1 },
+  ]),
+  LessonController.uploadLessonResource,
+);
 
-// Delete lesson
+router.put("/:lessonId", verifyJWT, isInstructor, controller.updateLesson);
 router.delete("/:lessonId", verifyJWT, isInstructor, controller.deleteLesson);
 
 export default router;

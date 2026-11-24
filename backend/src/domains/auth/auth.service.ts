@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { createHash, randomBytes } from "node:crypto";
 import { prisma } from "../../prisma.js";
 import { ApiError } from "../../utils/ApiError.js";
 import {
@@ -7,8 +8,16 @@ import {
   verifyRefreshToken,
 } from "../../utils/token.js";
 import { mapRole } from "../../utils/mapRole.js";
-import { LoginDTO, RegisterDTO } from "./auth.schema.js";
+import {
+  ForgotPasswordDTO,
+  LoginDTO,
+  RegisterDTO,
+  ResetPasswordDTO,
+} from "./auth.schema.js";
 import { Role } from "../user/user.types.js";
+
+const hashResetToken = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
 
 class AuthService {
   async login(loginDto: LoginDTO) {
@@ -113,6 +122,66 @@ class AuthService {
     }
 
     return user;
+  }
+
+  async forgotPassword(dto: ForgotPasswordDTO) {
+    const user = await prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+
+    // Do not reveal whether the email exists.
+    if (!user) {
+      return {
+        message:
+          "If an account exists for this email, a reset link has been created.",
+      };
+    }
+
+    const token = randomBytes(32).toString("hex");
+    const passwordResetExpiry = new Date(Date.now() + 60 * 60 * 1000);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordResetToken: hashResetToken(token),
+        passwordResetExpiry,
+      },
+    });
+
+    return {
+      message:
+        "If an account exists for this email, a reset link has been created.",
+      // The platform has no mail transport configured yet, so expose the token
+      // only outside production to keep local/staging password reset testable.
+      ...(process.env.NODE_ENV !== "production" ? { resetToken: token } : {}),
+    };
+  }
+
+  async resetPassword(dto: ResetPasswordDTO) {
+    const user = await prisma.user.findFirst({
+      where: {
+        passwordResetToken: hashResetToken(dto.token),
+        passwordResetExpiry: { gt: new Date() },
+      },
+    });
+
+    if (!user) {
+      throw ApiError.badRequest("Reset link is invalid or has expired");
+    }
+
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        hashedPassword,
+        passwordResetToken: null,
+        passwordResetExpiry: null,
+        refreshToken: null,
+      },
+    });
+
+    return true;
   }
 
   async refresh(refreshToken: string) {

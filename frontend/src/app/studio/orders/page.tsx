@@ -188,7 +188,7 @@ export default function OrdersPage() {
               Order Management
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Manage purchases, payments, and refunds across Cohort Orbit.
+              Manage purchases, payments, and refunds across Cohort 
             </p>
           </div>
         </div>

@@ -2,16 +2,16 @@ import type { UploadApiResponse } from "cloudinary";
 import { ApiError } from "../../utils/ApiError.js";
 import { prisma } from "../../prisma.js";
 import { uploadOnCloudinary } from "../../utils/cloudinary.js";
+import type { CreateLessonDTO, UpdateLessonDTO } from "./lesson.schema.js";
 
 class LessonService {
   async getLessonsByCourse(courseId: string) {
     if (!courseId) throw ApiError.badRequest("Invalid Course ID");
 
-    const lessons = await prisma.lesson.findMany({
+    return prisma.lesson.findMany({
       where: { courseId },
+      orderBy: { order: "asc" },
     });
-
-    return lessons;
   }
 
   async getLessonById(lessonId: string) {
@@ -26,13 +26,25 @@ class LessonService {
     return lesson;
   }
 
-  async createLesson(courseId: string, title: string, order: number) {
-    if (!title || !courseId || order === undefined) {
+  async createLesson(courseId: string, dto: CreateLessonDTO) {
+    if (!dto.title || !courseId || dto.order === undefined) {
       throw ApiError.badRequest("Title, courseId and order are required");
     }
 
     return prisma.lesson.create({
-      data: { title, courseId, order },
+      data: {
+        title: dto.title,
+        courseId,
+        order: dto.order,
+        description: dto.description,
+        type: dto.type ?? "VIDEO",
+        content: dto.content,
+        videoUrl: dto.videoUrl,
+        resourceUrl: dto.resourceUrl,
+        resourceName: dto.resourceName,
+        duration: dto.duration,
+        moduleId: dto.moduleId,
+      },
     });
   }
 
@@ -56,6 +68,7 @@ class LessonService {
       where: { id: lessonId },
       data: {
         videoUrl,
+        type: "VIDEO",
       },
     });
 
@@ -63,17 +76,56 @@ class LessonService {
       throw ApiError.internal("Failed to save lesson video");
     }
 
-    return { videoUrl };
+    return lesson;
   }
 
-  async updateLesson(lessonId: string, title?: string, order?: number) {
-    if (!title && order === undefined) {
-      throw ApiError.badRequest("Title or Order is required");
+  static async uploadLessonResource(
+    lessonId: string,
+    filePath: string,
+    originalName?: string,
+  ) {
+    if (!lessonId || !filePath) {
+      throw ApiError.badRequest("LessonId and file are required");
+    }
+
+    const upload = (await uploadOnCloudinary(
+      filePath,
+      "raw",
+    )) as UploadApiResponse;
+
+    if (!upload) {
+      throw ApiError.internal("Resource upload failed");
+    }
+
+    const isPdf =
+      originalName?.toLowerCase().endsWith(".pdf") ||
+      upload.format === "pdf" ||
+      upload.resource_type === "raw";
+
+    const lesson = await prisma.lesson.update({
+      where: { id: lessonId },
+      data: {
+        resourceUrl: upload.secure_url,
+        resourceName: originalName ?? upload.original_filename,
+        type: isPdf ? "PDF" : "FILE",
+      },
+    });
+
+    if (!lesson) {
+      throw ApiError.internal("Failed to save lesson resource");
+    }
+
+    return lesson;
+  }
+
+  async updateLesson(lessonId: string, dto: UpdateLessonDTO) {
+    if (!Object.values(dto).some((value) => value !== undefined)) {
+      throw ApiError.badRequest("At least one lesson field is required");
     }
 
     return prisma.lesson.update({
       where: { id: lessonId },
-      data: { title, order },
+      data: dto,
     });
   }
 

@@ -9,7 +9,7 @@ export const LessonAPI = {
     }),
 
   getLessonById: (lessonId: string) =>
-    http<ApiResponse<Lesson>>(`/lessons/${lessonId}`, {
+    http<ApiResponse<Lesson>>(`/lessons/item/${lessonId}`, {
       method: "GET",
     }),
 
@@ -32,6 +32,12 @@ export const LessonAPI = {
 
   uploadLessonVideo: (lessonId: string, formData: FormData) =>
     http<ApiResponse<Lesson>>(`/lessons/${lessonId}/video`, {
+      method: "POST",
+      body: formData,
+    }),
+
+  uploadLessonResource: (lessonId: string, formData: FormData) =>
+    http<ApiResponse<Lesson>>(`/lessons/${lessonId}/resource`, {
       method: "POST",
       body: formData,
     }),

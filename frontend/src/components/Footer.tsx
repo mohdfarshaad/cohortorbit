@@ -8,11 +8,11 @@ function Footer() {
         <div className="space-y-4">
           <div className="flex items-center gap-2 font-semibold text-lg">
             <GraduationCap className="h-5 w-5 text-primary" />
-            Cohort Orbit
+            Cohort
           </div>
           <p className="text-sm text-muted-foreground max-w-xs">
-            Empowering modern learning platforms with scalable academic
-            management solutions.
+            Courses, cohorts, and live learning with instructors who do the
+            work.
           </p>
         </div>
 

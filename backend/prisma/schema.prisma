@@ -15,6 +15,7 @@ datasource db {
 }
 
 enum Role {
+  ADMIN
   INSTRUCTOR
   STUDENT
 }
@@ -28,6 +29,23 @@ enum PaymentStatus {
 enum EnrollmentStatus {
   ACTIVE
   COMPLETED
+}
+
+enum LessonType {
+  VIDEO
+  TEXT
+  PDF
+  FILE
+  YOUTUBE
+  TWITCH
+  ARTICLE
+  RESOURCE
+}
+
+enum LiveSessionPlatform {
+  YOUTUBE_LIVE
+  TWITCH
+  GOOGLE_MEET
 }
 
 model User {
@@ -47,11 +65,30 @@ model User {
   emailVerifyToken  String?
   emailVerifyExpiry DateTime?  
 
+  bio              String?
+  websiteUrl       String?
+  twitterUrl       String?
+  linkedinUrl      String?
+  githubUrl        String?
+  youtubeUrl       String?
+
+  passwordResetToken  String?
+  passwordResetExpiry DateTime?
+
   createdCourses Course[]
   enrollments    Enrollment[]
   orders         Order[]
   progress       UserProgress[]
   quizAttempts   QuizAttempt[]
+  reviews        Review[]
+  cartItems      CartItem[]
+  wishlistItems  WishlistItem[]
+  posts          Post[]
+  comments       Comment[]
+  postLikes      PostLike[]
+  createdCohorts Cohort[]        @relation("CohortInstructor")
+  cohortMembers  CohortMember[]
+  hostedSessions LiveSession[]   @relation("LiveSessionHost")
 
   @@map("users")
   billingAddresses BillingAddress[]
@@ -66,12 +103,20 @@ model Course {
   price        Int
   instructorId String
   isPublished  Boolean  @default(false)
+  featured     Boolean  @default(false)
   createdAt    DateTime @default(now())
 
-  instructor  User        @relation(fields: [instructorId], references: [id])
-  lessons     Lesson[]
-  enrollments Enrollment[]
-  orders      Order[]
+  instructor    User           @relation(fields: [instructorId], references: [id])
+  lessons       Lesson[]
+  modules       Module[]
+  enrollments   Enrollment[]
+  orders        Order[]
+  reviews       Review[]
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
+  posts         Post[]
+  cohorts       Cohort[]
+  liveSessions  LiveSession[]
 
   @@map("courses")
   quizzes Quiz[]
@@ -79,20 +124,44 @@ model Course {
 }
 
 model Lesson {
-  id          String   @id @default(cuid())
-  title       String
-  description String?
-  videoUrl    String?
-  duration    String?
-  order       Int
-  courseId    String
-  createdAt   DateTime @default(now())
+  id           String     @id @default(cuid())
+  title        String
+  description  String?
+  type         LessonType @default(VIDEO)
+  content      String?
+  videoUrl     String?
+  resourceUrl  String?
+  resourceName String?
+  duration     String?
+  order        Int
+  courseId     String
+  moduleId     String?
+  createdAt    DateTime   @default(now())
 
   course   Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module   Module?        @relation(fields: [moduleId], references: [id], onDelete: SetNull)
   progress UserProgress[]
 
   @@unique([courseId, order])
+  @@index([moduleId])
   @@map("lessons")
+}
+
+model Module {
+  id          String   @id @default(cuid())
+  courseId    String
+  title       String
+  description String?
+  order       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([courseId, order])
+  @@index([courseId])
+  @@map("modules")
 }
 
 model Enrollment {
@@ -137,7 +206,7 @@ model Order {
   currency  String   @default("INR")
   status    PaymentStatus @default(PENDING)
 
-  razorpayOrderId   String?   @unique
+  razorpayOrderId   String?
   razorpayPaymentId String?
   razorpaySignature String?
   paidAt            DateTime?
@@ -170,7 +239,53 @@ model Order {
 
   @@index([userId])
   @@index([courseId])
+  @@index([razorpayOrderId])
   @@map("orders")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+  @@map("reviews")
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@map("cart_items")
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@map("wishlist_items")
 }
 
 model BillingAddress {
@@ -220,4 +335,109 @@ model QuizAttempt {
   course Course @relation(fields: [courseId], references: [id])
 
   @@unique([userId, courseId])
+}
+
+model Post {
+  id        String   @id @default(cuid())
+  courseId  String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments Comment[]
+  likes    PostLike[]
+
+  @@index([courseId, createdAt])
+  @@map("posts")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  postId    String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+  @@map("comments")
+}
+
+model PostLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@map("post_likes")
+}
+
+model Cohort {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  courseId     String
+  instructorId String
+  startDate    DateTime
+  endDate      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  course       Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  instructor   User           @relation("CohortInstructor", fields: [instructorId], references: [id], onDelete: Cascade)
+  members      CohortMember[]
+  liveSessions LiveSession[]
+
+  @@index([courseId])
+  @@index([instructorId])
+  @@map("cohorts")
+}
+
+model CohortMember {
+  id       String   @id @default(cuid())
+  cohortId String
+  userId   String
+  joinedAt DateTime @default(now())
+
+  cohort Cohort @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([cohortId, userId])
+  @@index([userId])
+  @@map("cohort_members")
+}
+
+model LiveSession {
+  id           String              @id @default(cuid())
+  title        String
+  description  String?
+  platform     LiveSessionPlatform @default(GOOGLE_MEET)
+  joinUrl      String
+  startsAt     DateTime
+  endsAt       DateTime?
+  courseId     String?
+  cohortId     String?
+  instructorId String
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  course     Course? @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  cohort     Cohort? @relation(fields: [cohortId], references: [id], onDelete: Cascade)
+  instructor User    @relation("LiveSessionHost", fields: [instructorId], references: [id], onDelete: Cascade)
+
+  @@index([courseId])
+  @@index([cohortId])
+  @@index([instructorId])
+  @@index([startsAt])
+  @@map("live_sessions")
 }

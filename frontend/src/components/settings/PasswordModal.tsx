@@ -49,7 +49,7 @@ export default function PasswordModal({
               htmlFor="current-password"
               className="flex items-center gap-2"
             >
-              <Lock className="h-4 w-4 text-gray-500" />
+              <Lock className="h-4 w-4 text-muted-foreground" />
               Current Password
             </Label>
             <Input
@@ -64,7 +64,7 @@ export default function PasswordModal({
 
           <div className="space-y-2">
             <Label htmlFor="new-password" className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-gray-500" />
+              <Shield className="h-4 w-4 text-muted-foreground" />
               New Password
             </Label>
             <Input
@@ -75,7 +75,7 @@ export default function PasswordModal({
               placeholder="••••••••"
               className="w-full"
             />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               Password must be at least 8 characters long
             </p>
           </div>

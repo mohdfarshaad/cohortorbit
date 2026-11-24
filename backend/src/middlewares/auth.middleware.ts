@@ -74,3 +74,25 @@ export const isStudent = (req: Request, res: Response, next: NextFunction) => {
     return next(ApiError.accessDenied());
   }
 };
+
+export const isAdmin = (req: Request, res: Response, next: NextFunction) => {
+  const role = req.user?.role;
+  if (role === "ADMIN") {
+    next();
+  } else {
+    return next(ApiError.accessDenied());
+  }
+};
+
+export const isInstructorOrAdmin = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const role = req.user?.role;
+  if (role === "INSTRUCTOR" || role === "ADMIN") {
+    next();
+  } else {
+    return next(ApiError.accessDenied());
+  }
+};

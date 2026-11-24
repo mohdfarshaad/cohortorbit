@@ -23,6 +23,21 @@ export const createProfileSchema = z.object({
 
 export const updateProfileSchema = createProfileSchema.partial();
 
+const optionalUrl = z.preprocess(emptyToUndefined, z.url().optional());
+
+export const updateCreatorProfileSchema = z.object({
+  fullName: z.preprocess(emptyToUndefined, z.string().min(2).max(120).optional()),
+  bio: z.preprocess(
+    emptyToUndefined,
+    z.string().max(1500, "Bio must be 1500 characters or less").optional(),
+  ),
+  websiteUrl: optionalUrl,
+  twitterUrl: optionalUrl,
+  linkedinUrl: optionalUrl,
+  githubUrl: optionalUrl,
+  youtubeUrl: optionalUrl,
+});
+
 export const changePasswordSchema = z
   .object({
     oldPassword: z.string().min(6),
@@ -36,4 +51,7 @@ export const changePasswordSchema = z
   });
 
 export type UpdateProfileDTO = z.infer<typeof updateProfileSchema>;
+export type UpdateCreatorProfileDTO = z.infer<
+  typeof updateCreatorProfileSchema
+>;
 export type ChangePasswordDTO = z.infer<typeof changePasswordSchema>;

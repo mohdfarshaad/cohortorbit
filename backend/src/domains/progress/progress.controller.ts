@@ -49,6 +49,22 @@ class ProgressController {
       next(error);
     }
   };
+
+  getProgressOverview = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const studentId = req.user?.id!;
+      const data = await this.progressService.getProgressOverview(studentId);
+      res.json(
+        new ApiResponse(200, data, "Progress overview fetched successfully"),
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 export default ProgressController;

@@ -2,10 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Search,
+  SlidersHorizontal,
+  Users,
+  X,
+} from "lucide-react";
 
 import { LearnCourseCard } from "@/components/learn/LearnCourseCard";
 import { CoursesSkeleton } from "@/components/CoursesSkelton";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,7 +22,13 @@ import useEnrollment from "@/hooks/useEnrollment";
 import { Role } from "@/lib/types/user.types";
 import { useAuth } from "@/providers/AuthProvider";
 
-type SortOrder = "featured" | "price-low" | "price-high";
+const sortOptions = ["featured", "price-low", "price-high"] as const;
+
+type SortOrder = (typeof sortOptions)[number];
+
+function isSortOrder(value: string): value is SortOrder {
+  return sortOptions.some((option) => option === value);
+}
 
 export default function CourseCatalogPage() {
   const { user, loading: authLoading } = useAuth();
@@ -24,13 +38,23 @@ export default function CourseCatalogPage() {
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
 
   useEffect(() => {
-    fetchAllCourses();
+    void fetchAllCourses();
   }, [fetchAllCourses]);
 
   useEffect(() => {
     if (authLoading || user?.role !== Role.STUDENT) return;
-    getStudentCourses();
+    void getStudentCourses();
   }, [authLoading, user, getStudentCourses]);
+
+  const instructorCount = useMemo(
+    () =>
+      new Set(
+        courses
+          .map((course) => course.instructor?.id)
+          .filter((id): id is string => Boolean(id)),
+      ).size,
+    [courses],
+  );
 
   const filteredCourses = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -62,15 +86,52 @@ export default function CourseCatalogPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 md:py-12">
-      <header className="max-w-2xl space-y-3">
-        <p className="text-sm font-medium text-primary">The course library</p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Find your next skill
-        </h1>
-        <p className="text-muted-foreground">
-          Browse published courses and find a practical way to keep growing.
-        </p>
-      </header>
+      <section className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/10 via-background to-muted/60 px-6 py-8 sm:px-10 sm:py-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-primary/10 blur-3xl"
+        />
+        <div className="relative flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+          <div className="max-w-2xl space-y-3">
+            <Badge variant="secondary">The course library</Badge>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Find your next skill
+            </h1>
+            <p className="text-muted-foreground">
+              Browse practical courses from instructors who do the work. Every
+              course opens a path into a cohort and a live calendar.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button asChild variant="outline">
+                <Link href="/learn/cohorts">
+                  <Users className="mr-2 size-4" />
+                  Browse cohorts
+                  <ArrowRight className="ml-2 size-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:min-w-64">
+            <div className="rounded-2xl border bg-background/80 p-4 backdrop-blur">
+              <p className="text-2xl font-semibold tracking-tight">
+                {courses.length}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Published courses
+              </p>
+            </div>
+            <div className="rounded-2xl border bg-background/80 p-4 backdrop-blur">
+              <p className="text-2xl font-semibold tracking-tight">
+                {instructorCount}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Instructors
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
@@ -102,7 +163,11 @@ export default function CourseCatalogPage() {
           <span className="sr-only">Sort courses</span>
           <select
             value={sortOrder}
-            onChange={(event) => setSortOrder(event.target.value as SortOrder)}
+            onChange={(event) => {
+              if (isSortOrder(event.target.value)) {
+                setSortOrder(event.target.value);
+              }
+            }}
             className="h-full min-w-36 bg-transparent text-foreground outline-none"
           >
             <option value="featured">Featured</option>
@@ -117,7 +182,7 @@ export default function CourseCatalogPage() {
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <h2 className="font-semibold">We couldn&apos;t load the catalog</h2>
             <p className="text-sm text-muted-foreground">{error}</p>
-            <Button variant="outline" onClick={fetchAllCourses}>
+            <Button variant="outline" onClick={() => void fetchAllCourses()}>
               Try again
             </Button>
           </CardContent>

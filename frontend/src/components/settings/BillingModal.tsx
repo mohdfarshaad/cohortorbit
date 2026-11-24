@@ -117,7 +117,7 @@ export default function BillingModal({
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="name" className="flex items-center gap-2">
-                <CreditCard className="h-4 w-4 text-gray-500" />
+                <CreditCard className="h-4 w-4 text-muted-foreground" />
                 Student Name
               </Label>
               <Input
@@ -157,7 +157,7 @@ export default function BillingModal({
 
             <div className="space-y-2">
               <Label htmlFor="address" className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-gray-500" />
+                <MapPin className="h-4 w-4 text-muted-foreground" />
                 College Address
               </Label>
               <Input
@@ -206,7 +206,7 @@ export default function BillingModal({
               </div>
               <div className="space-y-2">
                 <Label htmlFor="country" className="flex items-center gap-2">
-                  <Globe className="h-4 w-4 text-gray-500" />
+                  <Globe className="h-4 w-4 text-muted-foreground" />
                   Country
                 </Label>
                 <Input

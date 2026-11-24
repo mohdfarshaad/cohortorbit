@@ -1,3 +1,4 @@
+import { Course } from "./course.types.js";
 import { Lesson } from "./lesson.types.js";
 import { User } from "./user.types.js";
 
@@ -16,6 +17,20 @@ export type CourseProgress = {
   courseId: string;
   totalLessons: number;
   completedLessons: number;
+  completedLessonIds?: string[];
   percentage: number;
   currentLessonId: string | null;
+};
+
+export type CourseProgressStatus = "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED";
+
+export type CourseProgressOverview = CourseProgress & {
+  completedLessonIds: string[];
+  course: Pick<
+    Course,
+    "id" | "title" | "slug" | "thumbnailUrl" | "price" | "instructor"
+  >;
+  lastActivityAt: string;
+  enrolledAt: string;
+  status: CourseProgressStatus;
 };

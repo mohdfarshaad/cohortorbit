@@ -30,11 +30,13 @@ import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
 import UploadMediaDialog from "@/components/lesson/UploadMediaDialog";
 import LessonCreateEditDialog from "@/components/lesson/LessonCreateEditDialog";
 import { LessonItem } from "@/components/lesson/LessonItem";
+import { ModuleCreateEditDialog, ModuleFormValues } from "@/components/module/ModuleCreateEditDialog";
 import { PublishSwitch } from "@/components/course/PublishSwitch";
 import PublishBadge from "@/components/course/PublishBadge";
 
 import useCourses from "@/hooks/useCourses";
 import useLessons from "@/hooks/useLessons";
+import useModules from "@/hooks/useModules";
 import QuizCreateEditDialog from "@/components/QuizCreateEditDialog";
 import useQuiz from "@/hooks/useQuiz";
 import {
@@ -43,6 +45,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { Lesson } from "@/lib/types/lesson.types";
+import { Module } from "@/lib/types/module.types";
 import { Quiz } from "@/lib/types/quiz.types";
 import { CreateLessonDTO, UpdateLessonDTO } from "@/lib/schemas/lesson.schema";
 import { CreateQuizDTO } from "@/lib/schemas/quiz.schema";
@@ -71,6 +74,15 @@ function CourseDetailPage() {
     loading: lessonLoading,
   } = useLessons();
 
+  const {
+    modules,
+    loading: moduleLoading,
+    fetchModules,
+    createModule,
+    updateModule,
+    deleteModule,
+  } = useModules();
+
   const { courseQuiz, getQuizByCourse, createQuiz, updateQuiz, deleteQuiz } =
     useQuiz();
 
@@ -80,6 +92,12 @@ function CourseDetailPage() {
   const [isLessonDialogOpen, setIsLessonDialogOpen] = useState(false);
   const [isQuizDialogOpen, setIsQuizDialogOpen] = useState(false);
   const [isDeleteQuizModalOpen, setIsDeleteQuizModalOpen] = useState(false);
+  const [isModuleDialogOpen, setIsModuleDialogOpen] = useState(false);
+  const [isDeleteModuleModalOpen, setIsDeleteModuleModalOpen] =
+    useState(false);
+  const [moduleSaving, setModuleSaving] = useState(false);
+  const [editingModule, setEditingModule] = useState<Module | null>(null);
+  const [moduleToDelete, setModuleToDelete] = useState<Module | null>(null);
 
   const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
@@ -100,9 +118,10 @@ function CourseDetailPage() {
   useEffect(() => {
     if (course?.id) {
       fetchLessonsByCourseId(course.id);
+      fetchModules(course.id);
       getQuizByCourse(course.id);
     }
-  }, [course?.id, fetchLessonsByCourseId, getQuizByCourse]);
+  }, [course?.id, fetchLessonsByCourseId, fetchModules, getQuizByCourse]);
 
   const handleBack = () => router.push("/studio/courses");
 
@@ -197,6 +216,66 @@ function CourseDetailPage() {
   const handleOpenUploadDialog = (lessonId: string) => {
     setSelectedLessonId(lessonId);
     setIsUploadDialogOpen(true);
+  };
+
+  const sortedModules = [...modules].sort((a, b) => a.order - b.order);
+  const nextModuleOrder =
+    sortedModules.length > 0
+      ? Math.max(...sortedModules.map((module) => module.order)) + 1
+      : 1;
+
+  const handleCreateModule = async (values: ModuleFormValues) => {
+    if (!course) return;
+
+    setModuleSaving(true);
+    const result = await createModule({ courseId: course.id, ...values });
+    setModuleSaving(false);
+
+    if (!result) {
+      toast.error("Module could not be created");
+      return;
+    }
+
+    toast.success("Module added");
+    setEditingModule(null);
+    setIsModuleDialogOpen(false);
+  };
+
+  const handleUpdateModule = async (values: ModuleFormValues) => {
+    if (!editingModule) return;
+
+    setModuleSaving(true);
+    const result = await updateModule(editingModule.id, values);
+    setModuleSaving(false);
+
+    if (!result) {
+      toast.error("Module could not be updated");
+      return;
+    }
+
+    toast.success("Module updated");
+    setEditingModule(null);
+    setIsModuleDialogOpen(false);
+  };
+
+  const handleEditModule = (module: Module) => {
+    setEditingModule(module);
+    setIsModuleDialogOpen(true);
+  };
+
+  const handleDeleteModuleConfirm = async () => {
+    if (!moduleToDelete) return;
+
+    const removed = await deleteModule(moduleToDelete.id);
+
+    if (removed) {
+      toast.success("Module deleted. Its lessons are now ungrouped.");
+    } else {
+      toast.error("Module could not be deleted");
+    }
+
+    setIsDeleteModuleModalOpen(false);
+    setModuleToDelete(null);
   };
 
   const handleUploadLessonVideo = async (lessonId: string, file: File) => {
@@ -372,6 +451,91 @@ function CourseDetailPage() {
         </CardContent>
       </Card>
 
+      {/* Modules */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold">Modules</h2>
+            <p className="text-sm text-muted-foreground">
+              Group lessons into sections. Learners see them in this order.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            className="gap-2"
+            onClick={() => {
+              setEditingModule(null);
+              setIsModuleDialogOpen(true);
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            Add Module
+          </Button>
+        </div>
+
+        {moduleLoading && sortedModules.length === 0 ? (
+          <Skeleton className="h-20 w-full" />
+        ) : sortedModules.length === 0 ? (
+          <div className="rounded-lg border border-dashed py-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              No modules yet. Lessons without a module stay visible to learners.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {sortedModules.map((module) => {
+              const moduleLessons = lessons.filter(
+                (item) => item.moduleId === module.id,
+              );
+
+              return (
+                <Card key={module.id}>
+                  <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="font-medium">
+                        <span className="mr-2 text-sm text-muted-foreground">
+                          {module.order}.
+                        </span>
+                        {module.title}
+                      </p>
+                      {module.description && (
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {module.description}
+                        </p>
+                      )}
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {moduleLessons.length}{" "}
+                        {moduleLessons.length === 1 ? "lesson" : "lessons"}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleEditModule(module)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => {
+                          setModuleToDelete(module);
+                          setIsDeleteModuleModalOpen(true);
+                        }}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       {/* Lessons */}
       {lessonLoading ? (
         <Skeleton className="h-24 w-full" />
@@ -487,7 +651,7 @@ function CourseDetailPage() {
                         key={index}
                         className={`text-sm px-3 py-2 rounded-md border ${
                           opt === quiz.answer
-                            ? "bg-green-50 border-green-300 text-black"
+                            ? "bg-green-50 border-green-300 text-green-900 dark:bg-green-500/10 dark:border-green-500/30 dark:text-green-400"
                             : "bg-muted"
                         }`}
                       >
@@ -524,14 +688,29 @@ function CourseDetailPage() {
       <LessonCreateEditDialog
         mode={editingLesson ? "edit" : "create"}
         open={isLessonDialogOpen}
-        lesson={lesson || undefined}
+        lesson={editingLesson || lesson || undefined}
         defaultOrder={nextOrder}
         existingOrders={currentOrders}
+        modules={sortedModules}
+        isSubmitting={lessonLoading}
         onOpenChange={() => {
           setIsLessonDialogOpen(false);
           setEditingLesson(null);
         }}
         onSubmit={editingLesson ? handleUpdateLesson : handleAddLesson}
+      />
+
+      <ModuleCreateEditDialog
+        mode={editingModule ? "edit" : "create"}
+        open={isModuleDialogOpen}
+        module={editingModule}
+        defaultOrder={nextModuleOrder}
+        isSubmitting={moduleSaving}
+        onOpenChange={() => {
+          setIsModuleDialogOpen(false);
+          setEditingModule(null);
+        }}
+        onSubmit={editingModule ? handleUpdateModule : handleCreateModule}
       />
 
       {/* Upload Dialog */}
@@ -573,6 +752,16 @@ function CourseDetailPage() {
         onConfirm={handleDeleteLessonConfirm}
         title="Delete Lesson"
         description={`Delete "${lessonToDelete?.title}"?`}
+      />
+      <DeleteConfirmDialog
+        open={isDeleteModuleModalOpen}
+        onOpenChange={(open) => {
+          setIsDeleteModuleModalOpen(open);
+          if (!open) setModuleToDelete(null);
+        }}
+        onConfirm={handleDeleteModuleConfirm}
+        title="Delete Module"
+        description={`Delete "${moduleToDelete?.title}"? Its lessons will remain in the course but become ungrouped.`}
       />
       <DeleteConfirmDialog
         open={isDeleteQuizModalOpen}

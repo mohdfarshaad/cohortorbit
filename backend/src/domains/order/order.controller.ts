@@ -2,14 +2,19 @@ import type { NextFunction, Request, Response } from "express";
 
 import OrderService from "./order.service.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import { createOrderSchema, verifyOrderSchema } from "./order.schema.js";
+import {
+  checkoutCartSchema,
+  createOrderSchema,
+  verifyOrderSchema,
+} from "./order.schema.js";
 
 class OrderController {
   constructor(private readonly orderService: OrderService) {}
 
   getAllOrders = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const orders = await this.orderService.getAllOrders();
+      const userId = req.user?.id;
+      const orders = await this.orderService.getAllOrders(String(userId));
       res.json(new ApiResponse(200, orders, "Orders fetched successfully"));
     } catch (error) {
       next(error);
@@ -30,6 +35,19 @@ class OrderController {
     try {
       const order = await this.orderService.getOrder(String(req.params.id));
       res.json(new ApiResponse(200, order, "Order fetched successfully"));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  checkoutCart = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user?.id!;
+      const dto = checkoutCartSchema.parse(req.body);
+      const result = await this.orderService.checkoutCart(userId, dto);
+      res.json(
+        new ApiResponse(200, result, "Bag checkout created successfully"),
+      );
     } catch (error) {
       next(error);
     }

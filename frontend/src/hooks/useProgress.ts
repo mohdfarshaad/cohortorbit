@@ -4,12 +4,17 @@ import { useCallback, useState } from "react";
 import useRequest from "./useRequest";
 import { ProgressAPI } from "@/lib/api/progress.api";
 import type { ApiResponse } from "@/lib/http";
-import { CourseProgress, UserProgress } from "@/lib/types/progress.types";
+import {
+  CourseProgress,
+  CourseProgressOverview,
+  UserProgress,
+} from "@/lib/types/progress.types";
 
 function useProgress() {
   const { run, loading, error } = useRequest();
 
   const [progress, setProgress] = useState<CourseProgress | null>(null);
+  const [overview, setOverview] = useState<CourseProgressOverview[]>([]);
   const [continueCourseId, setContinueCourseId] = useState<string>("");
 
   const fetchProgress = useCallback(
@@ -29,10 +34,21 @@ function useProgress() {
     [run],
   );
 
-  const fetchContinueCourse = useCallback(async () => {
-    const res = await run<ApiResponse<{ userId: string; courseId: string }>>(
-      () => ProgressAPI.getLatestProgress(),
+  const fetchOverview = useCallback(async () => {
+    const res = await run<ApiResponse<CourseProgressOverview[]>>(() =>
+      ProgressAPI.getProgressOverview(),
     );
+
+    if (!res) return null;
+
+    setOverview(res.data);
+    return res.data;
+  }, [run]);
+
+  const fetchContinueCourse = useCallback(async () => {
+    const res = await run<
+      ApiResponse<{ userId: string; courseId: string } | null>
+    >(() => ProgressAPI.getLatestProgress());
     if (res?.data) {
       setContinueCourseId(res.data.courseId);
     }
@@ -57,6 +73,8 @@ function useProgress() {
 
   return {
     progress,
+    overview,
+    fetchOverview,
     fetchContinueCourse,
     continueCourseId,
     loading,

@@ -75,7 +75,7 @@ export default function ProfileModal({
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="fullName" className="flex items-center gap-2">
-                <UserIcon className="h-4 w-4 text-gray-500" />
+                <UserIcon className="h-4 w-4 text-muted-foreground" />
                 Full Name
               </Label>
               <Input
@@ -90,7 +90,7 @@ export default function ProfileModal({
 
             <div className="space-y-2">
               <Label htmlFor="email" className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-gray-500" />
+                <Mail className="h-4 w-4 text-muted-foreground" />
                 Email
               </Label>
               <Input
@@ -106,7 +106,7 @@ export default function ProfileModal({
 
             <div className="space-y-2">
               <Label htmlFor="phone" className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-gray-500" />
+                <Phone className="h-4 w-4 text-muted-foreground" />
                 Phone Number
               </Label>
               <Input

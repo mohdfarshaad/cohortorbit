@@ -1,11 +1,28 @@
 import z from "zod";
 
-
 const MAX_VIDEO_SIZE = 500 * 1024 * 1024;
 
+export const lessonTypeSchema = z.enum([
+  "VIDEO",
+  "TEXT",
+  "PDF",
+  "FILE",
+  "YOUTUBE",
+  "TWITCH",
+  "ARTICLE",
+  "RESOURCE",
+]);
+
 export const createLessonSchema = z.object({
-  title: z.string().min(6),
+  title: z.string().min(3),
   description: z.string().min(6).optional(),
+  type: lessonTypeSchema.optional(),
+  content: z.string().min(1).optional(),
+  videoUrl: z.string().url().optional().nullable(),
+  resourceUrl: z.string().url().optional().nullable(),
+  resourceName: z.string().max(255).optional().nullable(),
+  duration: z.string().max(50).optional().nullable(),
+  moduleId: z.string().optional().nullable(),
   order: z.number().int().min(1),
 
   file: z
@@ -19,23 +36,8 @@ export const createLessonSchema = z.object({
     .optional(),
 });
 
-export const updateLessonSchema = z.object({
-  title: z.string().min(6).optional(),
-  description: z.string().min(6).optional(),
-  order: z.number().int().min(1).optional(),
-
-  file: z
-    .instanceof(File)
-    .optional()
-    .refine((file) => !file || file.type.startsWith("video/"), {
-      message: "File must be a valid video",
-    }),
-});
-
-export const createStudentSchema = z.object({
-  fullName: z.string().min(6).max(20),
-  email: z.email(),
-});
+export const updateLessonSchema = createLessonSchema.partial();
 
 export type CreateLessonDTO = z.infer<typeof createLessonSchema>;
 export type UpdateLessonDTO = z.infer<typeof updateLessonSchema>;
+export type LessonType = z.infer<typeof lessonTypeSchema>;

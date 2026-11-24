@@ -2,11 +2,24 @@ import { Router } from "express";
 import UserService from "./user.service.js";
 import UserController from "./user.controller.js";
 import { upload } from "../../middlewares/multer.middleware.js";
-import { verifyJWT } from "../../middlewares/auth.middleware.js";
+import {
+  isInstructorOrAdmin,
+  verifyJWT,
+} from "../../middlewares/auth.middleware.js";
 
 const router = Router();
 const service = new UserService();
 const controller = new UserController(service);
+
+router.get("/creators", controller.getCreators);
+router.get("/creators/:creatorId", controller.getCreatorProfile);
+
+router.put(
+  "/creator-profile",
+  verifyJWT,
+  isInstructorOrAdmin,
+  controller.updateCreatorProfile,
+);
 
 router.get("/me", verifyJWT, controller.getProfile);
 router.put("/profile", verifyJWT, controller.updateProfile);

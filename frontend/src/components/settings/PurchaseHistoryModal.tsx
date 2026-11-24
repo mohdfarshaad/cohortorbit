@@ -36,34 +36,34 @@ export default function PurchaseHistoryModal({
         <ScrollArea className="h-100 pr-4">
           {orders.length === 0 ? (
             <div className="flex h-full items-center justify-center">
-              <p className="text-sm text-gray-500">No purchases yet.</p>
+              <p className="text-sm text-muted-foreground">No purchases yet.</p>
             </div>
           ) : (
             <div className="space-y-4">
               {orders.map((order) => (
                 <div
                   key={order.id}
-                  className="group rounded-lg border bg-white p-4 transition-all hover:shadow-md"
+                  className="group rounded-lg border bg-card p-4 transition-all hover:shadow-md"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900">
+                      <h4 className="font-semibold text-foreground">
                         {order?.course?.id}
                       </h4>
                       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                        <span className="flex items-center gap-1 text-gray-600">
+                        <span className="flex items-center gap-1 text-muted-foreground">
                           <Calendar className="h-3 w-3" />
                           {order.createdAt.toLocaleString()}
                         </span>
-                        <span className="flex items-center gap-1 text-gray-600">
+                        <span className="flex items-center gap-1 text-muted-foreground">
                           <IndianRupee className="h-3 w-3" />₹{order.price}
                         </span>
                         <Badge
                           variant="outline"
                           className={
                             order.status === "PAID"
-                              ? "border-green-200 bg-green-50 text-green-700"
-                              : "border-yellow-200 bg-yellow-50 text-yellow-700"
+                              ? "border-green-200 bg-green-50 text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-400"
+                              : "border-yellow-200 bg-yellow-50 text-yellow-700 dark:border-yellow-500/30 dark:bg-yellow-500/10 dark:text-yellow-400"
                           }
                         >
                           {order.status}

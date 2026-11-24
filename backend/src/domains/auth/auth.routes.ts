@@ -10,6 +10,8 @@ const controller = new AuthController(service);
 
 router.post("/login", controller.login);
 router.post("/register", controller.register);
+router.post("/forgot-password", controller.forgotPassword);
+router.post("/reset-password", controller.resetPassword);
 router.post("/logout", verifyJWT, controller.logout);
 router.get("/me", verifyJWT, controller.getProfile);
 router.post("/refresh", controller.refresh);

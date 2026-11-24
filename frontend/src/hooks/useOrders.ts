@@ -4,8 +4,10 @@ import { useCallback, useState } from "react";
 import useRequest from "./useRequest";
 import type { ApiResponse } from "@/lib/http";
 import { CreateOrderResponse, OrderAPI } from "@/lib/api/order.api";
+import { CartCheckoutResponse } from "@/lib/types/cart.types";
 import { Order } from "@/lib/types/order.types";
 import {
+  CheckoutCartDTO,
   CreateOrderDTO,
   UpdateOrderDTO,
   VerifyOrderDTO,
@@ -27,7 +29,7 @@ function useOrder() {
   }, [run]);
 
   const getUserOrders = useCallback(async () => {
-    const res = await run<ApiResponse<Order[]>>(() => OrderAPI.getAllOrders());
+    const res = await run<ApiResponse<Order[]>>(() => OrderAPI.getUserOrders());
 
     if (!res) return [];
 
@@ -97,6 +99,19 @@ function useOrder() {
     [run, order],
   );
 
+  const checkoutCart = useCallback(
+    async (data: CheckoutCartDTO) => {
+      const res = await run<ApiResponse<CartCheckoutResponse>>(() =>
+        OrderAPI.checkoutCart(data),
+      );
+
+      if (!res) return null;
+
+      return res.data;
+    },
+    [run],
+  );
+
   const verifyOrder = useCallback(
     async (data: VerifyOrderDTO) => {
       const res = await run<ApiResponse<true>>(() =>
@@ -119,6 +134,7 @@ function useOrder() {
     getUserOrders,
     getOrderById,
     createOrder,
+    checkoutCart,
     updateOrder,
     deleteOrder,
     verifyOrder,

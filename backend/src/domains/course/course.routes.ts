@@ -12,8 +12,8 @@ const controller = new CourseController(service);
 router.get("/me", verifyJWT, isInstructor, controller.getInstructorCourses);
 
 router.get("/", controller.getAllCourses);
+router.get("/slug/:slug", controller.getCourseBySlug);
 router.get("/:courseId", verifyJWT, controller.getCourseById);
-router.get("/slug/:slug", verifyJWT, controller.getCourseBySlug);
 
 router.post("/", verifyJWT, isInstructor, controller.createCourse);
 router.put("/:courseId", verifyJWT, isInstructor, controller.updateCourse);

@@ -1,6 +1,7 @@
 "use client";
 
 import DeleteConfirmDialog from "@/components/DeleteConfirmDialog";
+import { CreatorProfileForm } from "@/components/creator/CreatorProfileForm";
 import { ModeToggle } from "@/components/ModeToggle";
 import PasswordModal from "@/components/settings/PasswordModal";
 import ProfileModal from "@/components/settings/ProfileModal";
@@ -174,6 +175,13 @@ function SettingsPage() {
               </div>
             </CardContent>
           </Card>
+
+          <div className="mb-6">
+            <CreatorProfileForm
+              profile={profile}
+              onUpdated={fetchProfile}
+            />
+          </div>
 
           {/* Settings Grid */}
           <div className="grid gap-6 md:grid-cols-2">

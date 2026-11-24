@@ -4,6 +4,7 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { AuthProvider } from "@/providers/AuthProvider";
+import { MarketplaceProvider } from "@/providers/MarketplaceProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,7 +38,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AuthProvider> {children}</AuthProvider>
+          <AuthProvider>
+            <MarketplaceProvider>{children}</MarketplaceProvider>
+          </AuthProvider>
         </ThemeProvider>
         <Toaster richColors position="top-right" />
       </body>

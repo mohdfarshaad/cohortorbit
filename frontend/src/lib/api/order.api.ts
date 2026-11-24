@@ -1,9 +1,11 @@
 import { ApiResponse, http } from "../http";
 import {
+  CheckoutCartDTO,
   CreateOrderDTO,
   UpdateOrderDTO,
   VerifyOrderDTO,
 } from "../schemas/order.schema";
+import { CartCheckoutResponse } from "../types/cart.types";
 import { Order } from "../types/order.types";
 
 export interface CreateOrderResponse {
@@ -19,12 +21,19 @@ export const OrderAPI = {
   getOrderById: (orderId: string) =>
     http<ApiResponse<Order>>(`/orders/${orderId}/`, { method: "GET" }),
 
-  getUserOrders: () => http<ApiResponse<Order[]>>(`/orders`, { method: "GET" }),
+  getUserOrders: () =>
+    http<ApiResponse<Order[]>>(`/orders/purchases`, { method: "GET" }),
 
-  getAllOrders: () => http<ApiResponse<Order[]>>(`/`, { method: "GET" }),
+  getAllOrders: () => http<ApiResponse<Order[]>>(`/orders`, { method: "GET" }),
 
   CreateOrder: (data: CreateOrderDTO) =>
     http<ApiResponse<CreateOrderResponse>>(`/orders`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  checkoutCart: (data: CheckoutCartDTO) =>
+    http<ApiResponse<CartCheckoutResponse>>(`/orders/checkout-cart`, {
       method: "POST",
       body: JSON.stringify(data),
     }),

@@ -5,16 +5,101 @@ import { ApiError } from "../../utils/ApiError.js";
 import { uploadOnCloudinary } from "../../utils/cloudinary.js";
 import { CreateCourseDTO, UpdateCourseDTO } from "./course.schema.js";
 
+const marketplaceCourseInclude = {
+  instructor: {
+    select: {
+      id: true,
+      fullName: true,
+      avatarUrl: true,
+    },
+  },
+  lessons: {
+    select: {
+      id: true,
+      title: true,
+      type: true,
+      order: true,
+      duration: true,
+      moduleId: true,
+    },
+    orderBy: { order: "asc" as const },
+  },
+  modules: {
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      order: true,
+      lessons: {
+        select: {
+          id: true,
+          title: true,
+          type: true,
+          order: true,
+          duration: true,
+        },
+        orderBy: { order: "asc" as const },
+      },
+    },
+    orderBy: { order: "asc" as const },
+  },
+  reviews: {
+    select: { rating: true },
+  },
+  _count: {
+    select: {
+      enrollments: true,
+      reviews: true,
+      lessons: true,
+    },
+  },
+};
+
+function withMarketplaceStats<
+  T extends {
+    reviews?: { rating: number }[];
+    _count?: { enrollments: number; reviews: number; lessons: number };
+  },
+>(course: T) {
+  const ratings = course.reviews?.map((review) => review.rating) ?? [];
+  const averageRating =
+    ratings.length === 0
+      ? 0
+      : Number(
+          (
+            ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+          ).toFixed(1),
+        );
+
+  const { reviews, ...rest } = course;
+
+  return {
+    ...rest,
+    averageRating,
+    reviewCount: course._count?.reviews ?? ratings.length,
+    enrollmentCount: course._count?.enrollments ?? 0,
+    lessonCount: course._count?.lessons ?? 0,
+  };
+}
+
 class CourseService {
   async getInstructorCourses(instructorId: string) {
     const courses = await prisma.course.findMany({
       where: { instructorId },
       include: {
         enrollments: true,
+        reviews: { select: { rating: true } },
+        _count: {
+          select: {
+            enrollments: true,
+            reviews: true,
+            lessons: true,
+          },
+        },
       },
     });
 
-    return courses;
+    return courses.map(withMarketplaceStats);
   }
 
   async getInstructorCourseById(instructorId: string, id: string) {
@@ -32,25 +117,14 @@ class CourseService {
   async getCourseBySlug(slug: string) {
     const course = await prisma.course.findUnique({
       where: { slug },
-      include: {
-        lessons: {
-          orderBy: { order: "asc" },
-        },
-        instructor: {
-          select: {
-            id: true,
-            fullName: true,
-            avatarUrl: true,
-          },
-        },
-      },
+      include: marketplaceCourseInclude,
     });
 
     if (!course) {
       throw new ApiError(404, "Course not found");
     }
 
-    return course;
+    return withMarketplaceStats(course);
   }
 
   async createCourse(instructorId: string, dto: CreateCourseDTO) {
@@ -140,27 +214,20 @@ class CourseService {
   async getAllCourses() {
     const courses = await prisma.course.findMany({
       where: { isPublished: true },
+      include: marketplaceCourseInclude,
+      orderBy: { createdAt: "desc" },
     });
-    if (!courses) throw ApiError.notFound("Courses not found");
-    return courses;
+    return courses.map(withMarketplaceStats);
   }
 
   async getCourseById(id: string) {
     const course = await prisma.course.findUnique({
       where: { id },
-      include: {
-        lessons: {
-          select: {
-            id: true,
-            title: true,
-            videoUrl: true,
-          },
-        },
-      },
+      include: marketplaceCourseInclude,
     });
 
     if (!course) throw ApiError.notFound("Course not found");
-    return course;
+    return withMarketplaceStats(course);
   }
 }
 

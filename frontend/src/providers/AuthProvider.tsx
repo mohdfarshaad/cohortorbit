@@ -37,6 +37,8 @@ function getStudentDestination(role: Role, next?: string | null) {
     }
   }
 
+  if (role === Role.ADMIN) return "/admin";
+
   return role === Role.INSTRUCTOR ? "/studio" : "/learn";
 }
 

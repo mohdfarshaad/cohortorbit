@@ -2,9 +2,12 @@
 
 import {
   BookOpen,
+  CalendarDays,
   ChevronRight,
   GraduationCap,
   Home,
+  MessageCircle,
+  Radio,
   Settings2,
   ShoppingBag,
   Users,
@@ -27,6 +30,9 @@ import {
 const items = [
   { title: "Dashboard", url: "/studio", icon: Home },
   { title: "My Courses", url: "/studio/courses", icon: BookOpen },
+  { title: "Cohorts", url: "/studio/cohorts", icon: CalendarDays },
+  { title: "Live Sessions", url: "/studio/sessions", icon: Radio },
+  { title: "Community", url: "/studio/community", icon: MessageCircle },
   { title: "Enrollments", url: "/studio/enrollments", icon: Users },
   { title: "Orders", url: "/studio/orders", icon: ShoppingBag },
   { title: "Settings", url: "/studio/settings", icon: Settings2 },

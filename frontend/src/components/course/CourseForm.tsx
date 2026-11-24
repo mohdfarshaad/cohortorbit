@@ -11,7 +11,6 @@ import Image from "next/image";
 import { Course } from "@/lib/types/course.types";
 import { CreateCourseDTO } from "@/lib/schemas/course.schema";
 
-
 interface CourseFormProps {
   course?: Course | null;
   mode: "create" | "edit";
@@ -36,7 +35,7 @@ export function CourseForm({
     title: "",
     slug: "",
     description: "",
-    price: 0,
+    price: "",
     thumbnailUrl: "",
     instructorId: "",
   });
@@ -47,7 +46,7 @@ export function CourseForm({
         title: course.title || "",
         slug: generateSlug(course.title),
         description: course.description || "",
-        price: course.price || 0,
+        price: String(course.price || ""),
         thumbnailUrl: course.thumbnailUrl || "",
         instructorId: course.instructorId || "",
       });
@@ -61,7 +60,7 @@ export function CourseForm({
 
     setFormData((prev) => ({
       ...prev,
-      [name]: name === "price" ? Number(value) : value,
+      [name]: value,
       ...(name === "title" && { slug: generateSlug(value) }),
     }));
   };
@@ -105,7 +104,17 @@ export function CourseForm({
       return;
     }
 
-    await onSubmit(formData);
+    if (Number(formData.price) < 0) {
+      toast.error("Please enter a valid price.");
+      return;
+    }
+
+    const payload: CreateCourseDTO = {
+      ...formData,
+      price: Number(formData.price),
+    };
+
+    await onSubmit(payload);
   };
 
   return (
@@ -116,44 +125,43 @@ export function CourseForm({
         </h1>
 
         <form onSubmit={handleSubmit} className="space-y-8 w-full">
-          {mode === "edit" && (
-            <div className="space-y-4">
-              <FieldLabel>Course Thumbnail</FieldLabel>
+          <div className="space-y-4">
+            <FieldLabel>Course Thumbnail</FieldLabel>
 
-              <div className="relative w-full max-w-md h-56 border rounded-xl overflow-hidden bg-muted">
-                {formData.thumbnailUrl ? (
-                  <Image
-                    src={formData.thumbnailUrl}
-                    alt="Thumbnail"
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex items-center justify-center h-full">
-                    <ImageIcon className="w-8 h-8 text-muted-foreground" />
-                  </div>
-                )}
-              </div>
-
-              <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-                accept="image/*"
-              />
-
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isUploading}
-              >
-                <Upload className="w-4 h-4 mr-2" />
-                {isUploading ? "Uploading..." : "Upload Thumbnail"}
-              </Button>
+            <div className="relative w-full max-w-md h-56 border rounded-xl overflow-hidden bg-muted">
+              {formData.thumbnailUrl ? (
+                <Image
+                  src={formData.thumbnailUrl}
+                  alt="Thumbnail"
+                  fill
+                  className="object-cover"
+                />
+              ) : (
+                <div className="flex items-center justify-center h-full">
+                  <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                </div>
+              )}
             </div>
-          )}
+
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              className="hidden"
+              accept="image/*"
+            />
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              {isUploading ? "Uploading..." : "Upload Thumbnail"}
+            </Button>
+          </div>
+
           {/* Title */}
           <Field>
             <FieldLabel>Course Title</FieldLabel>

@@ -30,12 +30,16 @@ import {
 } from "lucide-react";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { SettingsSkeleton } from "../../studio/settings/page";
 import { ModeToggle } from "@/components/ModeToggle";
 import EmailVerifyModal from "@/components/settings/EmailVerifyModal";
 
 function SettingsPage() {
+  const router = useRouter();
+  const { user, loading: authLoading, logout } = useAuth();
+
   const {
     profile,
     fetchProfile,
@@ -45,8 +49,6 @@ function SettingsPage() {
     deleteAccount,
     loading,
   } = useUser();
-
-  const { logout } = useAuth();
 
   const { orders, getUserOrders } = useOrder();
 
@@ -59,15 +61,26 @@ function SettingsPage() {
   } = useBilling();
 
   useEffect(() => {
-    fetchProfile();
-    getUserOrders();
-  }, [fetchProfile, getUserOrders]);
+    if (authLoading) return;
+
+    if (!user) {
+      router.replace("/login?next=%2Flearn%2Fsettings");
+    }
+  }, [authLoading, user, router]);
 
   useEffect(() => {
+    if (authLoading || !user) return;
+
+    void fetchProfile();
+    void getUserOrders();
+  }, [authLoading, user, fetchProfile, getUserOrders]);
+
+  useEffect(() => {
+    if (authLoading || !user) return;
     if (profile?.id) {
-      getBillingAddress();
+      void getBillingAddress();
     }
-  }, [profile?.id, getBillingAddress]);
+  }, [authLoading, user, profile?.id, getBillingAddress]);
 
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
@@ -218,7 +231,7 @@ function SettingsPage() {
       .slice(0, 2);
   };
 
-  if (loading || !profile) {
+  if (authLoading || !user || loading || !profile) {
     return <SettingsSkeleton />;
   }
 

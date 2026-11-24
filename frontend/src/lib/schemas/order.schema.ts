@@ -30,9 +30,15 @@ export const verifyOrderSchema = z.object({
   razorpaySignature: z.string(),
 });
 
+export const checkoutCartSchema = z.object({
+  billingAddressId: z.cuid(),
+  notes: z.string().optional(),
+});
+
 export type CreateOrderDTO = z.infer<typeof createOrderSchema>;
 export type UpdateOrderDTO = z.infer<typeof updateOrderSchema>;
 export type VerifyOrderDTO = z.infer<typeof verifyOrderSchema>;
 
 export type CreateBillingDTO = z.infer<typeof createBillingSchema>;
 export type UpdateBillingDTO = z.infer<typeof updateBillingSchema>;
+export type CheckoutCartDTO = z.infer<typeof checkoutCartSchema>;

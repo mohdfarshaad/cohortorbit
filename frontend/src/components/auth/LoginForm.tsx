@@ -1,53 +1,50 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
+import { Eye, EyeClosed, Loader2, Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { Mail, Lock, Loader2, Eye, EyeClosed } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/providers/AuthProvider";
-import Link from "next/link";
 
 export function LoginForm() {
+  const { login } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordShow, setPasswordShow] = useState(false);
   const [nextQuery, setNextQuery] = useState("");
 
-  const { login } = useAuth();
-
   useEffect(() => {
     const next = new URLSearchParams(window.location.search).get("next");
     if (next) setNextQuery(`?next=${encodeURIComponent(next)}`);
   }, []);
 
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    setIsLoading(true);
-
-    const form = new FormData(e.currentTarget);
-    const email = form.get("email") as string;
-    const password = form.get("password") as string;
-
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       toast.error("Email and password are required");
-      setIsLoading(false);
       return;
     }
 
+    setIsLoading(true);
+
     try {
       const next = new URLSearchParams(window.location.search).get("next");
-      await login({ email, password }, next);
-      toast.success("Login Successful!");
-    } catch (err) {
-      console.error(err);
-      toast.error("Login failed. Please check your credintials");
+      await login({ email: email.trim(), password }, next);
+      toast.success("Welcome back");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Sign in failed. Please check your details.",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -55,138 +52,100 @@ export function LoginForm() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-      className="grid gap-6"
+      transition={{ duration: 0.25 }}
+      className="space-y-6"
     >
-      <form onSubmit={handleSubmit}>
-        <div className="grid gap-5">
-          {/* Email Field */}
-          <div className="grid gap-2">
-            <Label htmlFor="email" className="text-sm font-medium text-white">
-              Email Address
-            </Label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="me@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="pl-10 h-11 transition-all text-white"
-                required
-              />
-            </div>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email address</Label>
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="me@example.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="h-11 pl-10"
+              required
+            />
           </div>
-
-          {/* Password Field */}
-          <div className="grid gap-2">
-            <div className="flex items-center justify-between text-white">
-              <Label htmlFor="password" className="font-medium">
-                Password
-              </Label>
-              <Link
-                href="#"
-                className="text-xs text-white hover:underline font-medium"
-              >
-                Forgot password?
-              </Link>
-            </div>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-
-              <Input
-                id="password"
-                name="password"
-                type={passwordShow ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="pl-10 pr-10 h-11 text-white transition-all"
-                required
-              />
-
-              <button
-                type="button"
-                onClick={() => setPasswordShow(!passwordShow)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
-                tabIndex={-1}
-              >
-                {passwordShow ? (
-                  <Eye className="h-4 w-4" />
-                ) : (
-                  <EyeClosed className="h-4 w-4" />
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Remember Me */}
-          <div className="flex items-center space-x-2">
-            <Checkbox id="remember" />
-            <label
-              htmlFor="remember"
-              className="text-sm text-muted-foreground cursor-pointer select-none"
-            >
-              Remember me for 30 days
-            </label>
-          </div>
-
-          {/* Submit Button */}
-          <Button
-            type="submit"
-            className="w-full h-11 text-base font-semibold shadow-lg shadow-primary/20"
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Signing in...
-              </>
-            ) : (
-              "Sign In"
-            )}
-          </Button>
         </div>
+
+        <div className="grid gap-2">
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="password">Password</Label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Forgot password?
+            </Link>
+          </div>
+
+          <div className="relative">
+            <Lock className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="password"
+              name="password"
+              type={passwordShow ? "text" : "password"}
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="h-11 pl-10 pr-10"
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setPasswordShow(!passwordShow)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+              aria-label={passwordShow ? "Hide password" : "Show password"}
+              tabIndex={-1}
+            >
+              {passwordShow ? (
+                <Eye className="size-4" />
+              ) : (
+                <EyeClosed className="size-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Checkbox id="remember" />
+          <label
+            htmlFor="remember"
+            className="cursor-pointer select-none text-sm text-muted-foreground"
+          >
+            Keep me signed in
+          </label>
+        </div>
+
+        <Button type="submit" className="h-11 w-full" disabled={isLoading}>
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 size-4 animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            "Sign in"
+          )}
+        </Button>
       </form>
 
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-slate-200"></span>
-        </div>
-      </div>
-
-      <div className="flex justify-between">
-        <p className="text-l  hover:underline font-medium text-white">
-          Dont have an account?{" "}
-        </p>
+      <p className="border-t pt-5 text-center text-sm text-muted-foreground">
+        New to Cohort?{" "}
         <Link
           href={`/register${nextQuery}`}
-          className="text-l  hover:underline font-medium text-white"
+          className="font-medium text-primary hover:underline"
         >
-          Register
+          Create an account
         </Link>
-      </div>
-
-      {/* Social Logins */}
-      {/* <div className="grid grid-cols-2 gap-4">
-        <Button
-          variant="outline"
-          className="h-11 font-medium border-slate-200 hover:bg-slate-50"
-        >
-          <Chrome className="mr-2 h-4 w-4" />
-          Google
-        </Button>
-        <Button
-          variant="outline"
-          className="h-11 font-medium border-slate-200 hover:bg-slate-50"
-        >
-          <Github className="mr-2 h-4 w-4" />
-          Github
-        </Button>
-      </div> */}
+      </p>
     </motion.div>
   );
 }

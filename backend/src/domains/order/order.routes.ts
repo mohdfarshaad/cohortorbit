@@ -12,6 +12,7 @@ const orderController = new OrderController(orderService);
 router.get("/purchases", verifyJWT, orderController.getUserOrders);
 
 router.post("/verify", verifyJWT, orderController.verifyPayment);
+router.post("/checkout-cart", verifyJWT, orderController.checkoutCart);
 
 router.post("/webhook", orderController.webhook);
 

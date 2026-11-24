@@ -77,7 +77,7 @@ class EnrollmentService {
     });
 
     if (!enrollments.length) {
-      throw ApiError.notFound("No students enrolled in your courses");
+      return [];
     }
 
     const enriched = await Promise.all(

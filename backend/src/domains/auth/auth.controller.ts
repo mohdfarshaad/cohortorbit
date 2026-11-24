@@ -3,7 +3,12 @@ import type { Request, Response, NextFunction, CookieOptions } from "express";
 import AuthService from "./auth.service.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import { loginSchema, registerSchema } from "./auth.schema.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from "./auth.schema.js";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -86,8 +91,6 @@ class AuthController {
         role: user.role,
       };
 
-      console.log("User Data: ", userData);
-
       return res.json(
         new ApiResponse(
           200,
@@ -119,6 +122,30 @@ class AuthController {
 
       return res.json(
         new ApiResponse(200, user, "User retrieved successfully"),
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  forgotPassword = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const dto = forgotPasswordSchema.parse(req.body);
+      const data = await this.authService.forgotPassword(dto);
+
+      return res.json(new ApiResponse(200, data, data.message));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  resetPassword = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const dto = resetPasswordSchema.parse(req.body);
+      await this.authService.resetPassword(dto);
+
+      return res.json(
+        new ApiResponse(200, {}, "Password reset successfully"),
       );
     } catch (error) {
       next(error);

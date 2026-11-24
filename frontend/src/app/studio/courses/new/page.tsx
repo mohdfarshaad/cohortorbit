@@ -9,27 +9,52 @@ import { toast } from "sonner";
 
 export default function CreateCoursePage() {
   const router = useRouter();
-  const { createCourse } = useCourses();
+
+  const { createCourse, uploadCourseThumbnail } = useCourses();
+
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleThumbnailUpload = async (file: File): Promise<string> => {
+    setPendingThumbnail(file);
+    return URL.createObjectURL(file);
+  };
+
+  const [pendingThumbnail, setPendingThumbnail] = useState<File | null>(null);
 
   const handleSubmit = async (data: CreateCourseDTO) => {
     setIsSubmitting(true);
+
     try {
-      const courseData: CreateCourseDTO = {
+      const newCourse = await createCourse({
         title: data.title,
         description: data.description,
         slug: data.slug,
         price: data.price,
-      };
+      });
 
-      const newCourse = await createCourse(courseData);
-
-      if (newCourse && newCourse.id) {
-        toast.success("Course created successfully!");
-        router.push("/studio/courses");
-      } else {
+      if (!newCourse?.id) {
         toast.error("Failed to create course.");
+        return;
       }
+
+      if (pendingThumbnail) {
+        const formData = new FormData();
+        formData.append("thumbnail", pendingThumbnail);
+
+        const uploadResult = await uploadCourseThumbnail(
+          newCourse.id,
+          formData,
+        );
+
+        if (!uploadResult) {
+          toast.error("Course created, but thumbnail upload failed.");
+          router.push(`/studio/courses/${newCourse.slug}`);
+          return;
+        }
+      }
+
+      toast.success("Course created successfully!");
+      router.push("/studio/courses");
     } catch (err) {
       console.error("Create error:", err);
       toast.error(err instanceof Error ? err.message : "An error occurred");
@@ -47,6 +72,7 @@ export default function CreateCoursePage() {
       <CourseForm
         mode="create"
         onSubmit={handleSubmit}
+        onUploadThumbnail={handleThumbnailUpload}
         isSubmitting={isSubmitting}
         onCancel={handleCancel}
       />

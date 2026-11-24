@@ -14,8 +14,8 @@ function PublishBadge({ title, isPublish }: PublishBadgeProps) {
       className={clsx(
         "flex items-center gap-1",
         isPublish
-          ? "bg-green-100 text-green-700 border-green-300"
-          : "bg-gray-100 text-gray-600 border-gray-300",
+          ? "border-green-200 bg-green-50 text-green-700 dark:border-green-500/30 dark:bg-green-500/10 dark:text-green-400"
+          : "border-border bg-muted text-muted-foreground",
       )}
     >
       <BadgeCheck className="w-4 h-4" />

@@ -3,7 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, BookOpen, Clock3 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  Clock3,
+  MessageCircle,
+  Users,
+} from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
 import { LessonItem } from "@/components/lesson/LessonItem";
@@ -98,6 +106,38 @@ export default function EnrolledCoursePage() {
     () => [...lessons].sort((first, second) => first.order - second.order),
     [lessons],
   );
+
+  const lessonGroups = useMemo(() => {
+    const courseModules = course?.modules ?? [];
+
+    if (courseModules.length === 0) {
+      return [
+        { id: "all", title: null as string | null, lessons: sortedLessons },
+      ];
+    }
+
+    const groups = courseModules
+      .map((module) => ({
+        id: module.id,
+        title: module.title as string | null,
+        lessons: sortedLessons.filter(
+          (lesson) => lesson.moduleId === module.id,
+        ),
+      }))
+      .filter((group) => group.lessons.length > 0);
+
+    const ungrouped = sortedLessons.filter(
+      (lesson) =>
+        !lesson.moduleId ||
+        !courseModules.some((module) => module.id === lesson.moduleId),
+    );
+
+    if (ungrouped.length > 0) {
+      groups.push({ id: "ungrouped", title: "More lessons", lessons: ungrouped });
+    }
+
+    return groups;
+  }, [course?.modules, sortedLessons]);
   const isLoading =
     authLoading ||
     enrollmentLoading ||
@@ -179,16 +219,25 @@ export default function EnrolledCoursePage() {
             </div>
             <Separator />
             {sortedLessons.length > 0 ? (
-              <div className="space-y-3">
-                {sortedLessons.map((lesson) => (
-                  <LessonItem
-                    key={lesson.id}
-                    id={lesson.id}
-                    title={lesson.title}
-                    description={lesson.description}
-                    order={lesson.order}
-                    videoUrl={lesson.videoUrl}
-                  />
+              <div className="space-y-6">
+                {lessonGroups.map((group) => (
+                  <div key={group.id} className="space-y-3">
+                    {group.title && (
+                      <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                        {group.title}
+                      </h3>
+                    )}
+                    {group.lessons.map((lesson) => (
+                      <LessonItem
+                        key={lesson.id}
+                        id={lesson.id}
+                        title={lesson.title}
+                        description={lesson.description}
+                        order={lesson.order}
+                        videoUrl={lesson.videoUrl}
+                      />
+                    ))}
+                  </div>
                 ))}
               </div>
             ) : (
@@ -234,6 +283,29 @@ export default function EnrolledCoursePage() {
                   <ArrowRight className="ml-2 size-4" />
                 </Link>
               </Button>
+
+              <div className="grid gap-2">
+                <Button asChild variant="outline" className="w-full">
+                  <Link href={`/learn/courses/${slug}/community`}>
+                    <MessageCircle className="mr-2 size-4" />
+                    Course community
+                  </Link>
+                </Button>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href="/learn/cohorts">
+                      <Users className="mr-2 size-4" />
+                      Cohorts
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href="/learn/sessions">
+                      <CalendarDays className="mr-2 size-4" />
+                      Sessions
+                    </Link>
+                  </Button>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </aside>

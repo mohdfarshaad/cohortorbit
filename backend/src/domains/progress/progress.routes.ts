@@ -18,6 +18,8 @@ router.post(
 
 router.get("/latest", verifyJWT, isStudent, controller.getLatestProgress);
 
+router.get("/overview", verifyJWT, isStudent, controller.getProgressOverview);
+
 // Get course progress
 router.get(
   "/course/:courseId",

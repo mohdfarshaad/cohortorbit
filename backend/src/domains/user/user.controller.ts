@@ -2,7 +2,11 @@ import UserService from "./user.service.js";
 import { NextFunction, Request, Response } from "express";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 import { ApiError } from "../../utils/ApiError.js";
-import { changePasswordSchema, updateProfileSchema } from "./user.schema.js";
+import {
+  changePasswordSchema,
+  updateCreatorProfileSchema,
+  updateProfileSchema,
+} from "./user.schema.js";
 
 class UserController {
   constructor(private readonly service: UserService) {}
@@ -13,6 +17,52 @@ class UserController {
       const data = await this.service.getMyProfile(userId!);
       return res.json(
         new ApiResponse(200, data, "User profile fetched successful"),
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateCreatorProfile = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const dto = updateCreatorProfileSchema.parse(req.body);
+      const data = await this.service.updateCreatorProfile(req.user?.id!, dto);
+      return res.json(
+        new ApiResponse(200, data, "Creator profile updated successfully"),
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getCreators = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const search =
+        typeof req.query.search === "string" ? req.query.search.trim() : "";
+      const data = await this.service.getCreators(search || undefined);
+      return res.json(
+        new ApiResponse(200, data, "Creators fetched successfully"),
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getCreatorProfile = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const data = await this.service.getCreatorProfile(
+        String(req.params.creatorId),
+      );
+      return res.json(
+        new ApiResponse(200, data, "Creator profile fetched successfully"),
       );
     } catch (error) {
       next(error);

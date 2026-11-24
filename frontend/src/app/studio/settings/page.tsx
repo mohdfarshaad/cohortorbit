@@ -179,7 +179,9 @@ function SettingsPage() {
           <div className="mb-6">
             <CreatorProfileForm
               profile={profile}
-              onUpdated={fetchProfile}
+              onUpdated={async () => {
+                await fetchProfile();
+              }}
             />
           </div>
 

@@ -131,12 +131,16 @@ The Prisma datasource is PostgreSQL. The schema defines:
 - **Course** — instructor-owned metadata, price, publication state, and
   relations to lessons, quizzes, orders, and enrollments.
 - **Lesson** — ordered course content with optional video metadata.
+- **Module** — ordered course section that groups lessons and quizzes.
 - **Enrollment** — user/course association with active/completed status; the
   `(userId, courseId)` pair is unique.
 - **UserProgress** — per-user lesson completion; the `(userId, lessonId)` pair
   is unique.
-- **Quiz** and **QuizAttempt** — course quiz questions/options and the user's
-  course attempt/result; the `(userId, courseId)` attempt pair is unique.
+- **Quiz** and **QuizAttempt** — module-scoped questions and learner results,
+  including an attempt count. Module-less quizzes and attempts remain
+  supported for existing courses.
+- **Cohort** — creator-led group with learner memberships, scheduled sessions,
+  and an optional image URL.
 - **Order** and **BillingAddress** — payment state and billing details. A user
   may have one billing-address row according to the unique `BillingAddress.userId`
   constraint.
@@ -147,11 +151,14 @@ erDiagram
   USER ||--o{ ENROLLMENT : has
   COURSE ||--o{ ENROLLMENT : includes
   COURSE ||--o{ LESSON : contains
+  COURSE ||--o{ MODULE : organizes
   USER ||--o{ USER_PROGRESS : tracks
   LESSON ||--o{ USER_PROGRESS : receives
   COURSE ||--o{ QUIZ : defines
+  MODULE ||--o{ QUIZ : groups
   USER ||--o{ QUIZ_ATTEMPT : submits
   COURSE ||--o{ QUIZ_ATTEMPT : records
+  MODULE ||--o{ QUIZ_ATTEMPT : tracks
   USER ||--o{ ORDER : places
   COURSE ||--o{ ORDER : purchases
   USER ||--o| BILLING_ADDRESS : stores
@@ -159,8 +166,11 @@ erDiagram
   ORDER ||--o| ENROLLMENT : may_create
 ```
 
-Schema and migration files are under `backend/prisma/`. A single initial
-migration is currently checked in.
+Schema and incremental migration files are under `backend/prisma/`.
+
+Creator storefronts use `/creator/:creatorId`. Each profile query returns only
+that creator's published courses; the path-based URL can be mapped to a
+creator-specific host later without changing course ownership.
 
 ## External services and media
 

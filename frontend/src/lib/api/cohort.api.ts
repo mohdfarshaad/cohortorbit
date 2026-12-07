@@ -28,6 +28,11 @@ export const CohortAPI = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+  uploadCohortImage: (cohortId: string, formData: FormData) =>
+    http<ApiResponse<Cohort>>(`/cohorts/${cohortId}/image`, {
+      method: "POST",
+      body: formData,
+    }),
   updateCohort: (cohortId: string, data: UpdateCohortDTO) =>
     http<ApiResponse<Cohort>>(`/cohorts/${cohortId}`, {
       method: "PUT",

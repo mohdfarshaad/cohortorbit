@@ -53,6 +53,18 @@ export async function verifyJWT(
   }
 }
 
+export async function optionalJWT(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const token =
+    req.cookies?.accessToken ||
+    req.header("Authorization")?.replace("Bearer ", "");
+  if (!token) return next();
+  return verifyJWT(req, res, next);
+}
+
 export const isInstructor = (
   req: Request,
   res: Response,

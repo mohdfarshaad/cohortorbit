@@ -18,6 +18,7 @@ import { CreateQuizDTO } from "@/lib/schemas/quiz.schema";
 
 interface QuizCreateEditDialogProps {
   courseId: string;
+  moduleId?: string | null;
   open: boolean;
   mode: "create" | "edit";
   quiz?: Quiz;
@@ -28,6 +29,7 @@ interface QuizCreateEditDialogProps {
 
 function QuizCreateEditDialog({
   courseId,
+  moduleId,
   open,
   mode,
   quiz,
@@ -37,11 +39,12 @@ function QuizCreateEditDialog({
 }: QuizCreateEditDialogProps) {
   const initialData = React.useMemo(
     () => ({
+      moduleId: quiz?.moduleId ?? moduleId ?? null,
       question: quiz?.question ?? "",
       options: quiz?.options ?? ["", "", "", ""],
       answer: quiz?.answer ?? "",
     }),
-    [quiz],
+    [quiz, moduleId],
   );
 
   const [formData, setFormData] = useState(initialData);
@@ -94,6 +97,7 @@ function QuizCreateEditDialog({
 
     await onSubmit({
       courseId,
+      moduleId: formData.moduleId,
       question: formData.question,
       options: formData.options,
       answer: formData.answer,

@@ -122,6 +122,17 @@ describe("quiz and account settings schemas", () => {
     ).toBe(false);
   });
 
+  it("requires a quiz answer to match one of its options", () => {
+    expect(
+      createQuizSchema.safeParse({
+        courseId: "clh3x1k0c0000abc123def456",
+        question: "Which language runs in a browser?",
+        options: ["JavaScript", "Python"],
+        answer: "Ruby",
+      }).success,
+    ).toBe(false);
+  });
+
   it("treats blank optional profile values as omitted", () => {
     expect(createProfileSchema.parse({ fullName: "", phone: "" })).toEqual({
       fullName: undefined,

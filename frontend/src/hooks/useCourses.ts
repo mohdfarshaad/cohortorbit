@@ -38,6 +38,19 @@ function useCourses() {
     [run],
   );
 
+  const fetchInstructorCourseBySlug = useCallback(
+    async (slug: string) => {
+      const res = await run<ApiResponse<Course>>(() =>
+        CourseAPI.getInstructorCourseBySlug(slug),
+      );
+      if (!res) return null;
+
+      setCourse(res.data);
+      return res.data;
+    },
+    [run],
+  );
+
   const fetchAllCourses = useCallback(async () => {
     const res = await run<ApiResponse<Course[]>>(() =>
       CourseAPI.getAllCourses(),
@@ -154,6 +167,7 @@ function useCourses() {
     error,
     fetchCourseById,
     fetchCourseBySlug,
+    fetchInstructorCourseBySlug,
     fetchAllCourses,
     fetchInstructorCourses,
     createCourse,

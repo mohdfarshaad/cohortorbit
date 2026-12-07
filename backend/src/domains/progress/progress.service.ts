@@ -1,67 +1,62 @@
 import { prisma } from "../../prisma.js";
-
+import { ApiError } from "../../utils/ApiError.js";
 
 interface LessonWithProgress {
   id: string;
   courseId: string;
+  moduleId: string | null;
   order: number;
   progress: { completed: boolean }[];
 }
 
 class ProgressService {
-  async markComplete(userId: string, lessonId: string): Promise<void> {
-    const completedAt = new Date();
-
-    await prisma.userProgress.upsert({
-      where: {
-        userId_lessonId: {
-          userId,
-          lessonId,
-        },
-      },
-      update: { completed: true, completedAt },
-      create: {
-        userId,
-        lessonId,
-        completed: true,
-        completedAt,
-      },
-    });
-
-    const lesson = await prisma.lesson.findUnique({
-      where: { id: lessonId },
-      select: { courseId: true },
-    });
-
-    if (!lesson) return;
-
-    const [totalLessons, completedLessons] = await Promise.all([
-      prisma.lesson.count({ where: { courseId: lesson.courseId } }),
-      prisma.userProgress.count({
-        where: {
-          userId,
-          completed: true,
-          lesson: { courseId: lesson.courseId },
-        },
-      }),
-    ]);
-
-    if (totalLessons > 0 && completedLessons >= totalLessons) {
+  async refreshEnrollmentCompletion(userId: string, courseId: string) {
+    const progress = await this.getCourseProgress(userId, courseId);
+    if (
+      progress.totalUnits > 0 &&
+      progress.completedUnits === progress.totalUnits
+    ) {
       await prisma.enrollment.updateMany({
-        where: {
-          userId,
-          courseId: lesson.courseId,
-          status: "ACTIVE",
-        },
-        data: {
-          status: "COMPLETED",
-          completedAt,
-        },
+        where: { userId, courseId, status: "ACTIVE" },
+        data: { status: "COMPLETED", completedAt: new Date() },
       });
     }
   }
 
+  async markComplete(userId: string, lessonId: string): Promise<void> {
+    const lesson = await prisma.lesson.findUnique({
+      where: { id: lessonId },
+      select: { courseId: true },
+    });
+    if (!lesson) throw ApiError.notFound("Lesson not found");
+
+    const enrollment = await prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId, courseId: lesson.courseId } },
+      select: { id: true },
+    });
+    if (!enrollment) {
+      throw ApiError.forbidden("Enroll in the course before tracking progress");
+    }
+
+    const completedAt = new Date();
+    await prisma.userProgress.upsert({
+      where: { userId_lessonId: { userId, lessonId } },
+      update: { completed: true, completedAt },
+      create: { userId, lessonId, completed: true, completedAt },
+    });
+
+    await this.refreshEnrollmentCompletion(userId, lesson.courseId);
+  }
+
   async getCourseProgress(userId: string, courseId: string) {
+    const enrollment = await prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId, courseId } },
+      select: { id: true },
+    });
+    if (!enrollment) {
+      throw ApiError.forbidden("Enroll in the course to view its progress");
+    }
+
     const lessons: LessonWithProgress[] = await prisma.lesson.findMany({
       where: { courseId },
       orderBy: { order: "asc" },
@@ -78,8 +73,60 @@ class ProgressService {
       (l: LessonWithProgress) => l.progress[0]?.completed,
     ).length;
 
+    const [modules, legacyQuizCount, legacyAttempt] = await Promise.all([
+      prisma.module.findMany({
+        where: { courseId },
+        select: {
+          id: true,
+          title: true,
+          _count: { select: { quizzes: true } },
+          quizAttempts: {
+            where: { userId, passed: true },
+            select: { id: true },
+          },
+        },
+        orderBy: { order: "asc" },
+      }),
+      prisma.quiz.count({ where: { courseId, moduleId: null } }),
+      prisma.quizAttempt.findFirst({
+        where: { userId, courseId, moduleId: null, passed: true },
+        select: { id: true },
+      }),
+    ]);
+
+    const moduleProgress = modules.map((module) => {
+      const moduleLessons = lessons.filter(
+        (lesson) => lesson.moduleId === module.id,
+      );
+      const doneLessons = moduleLessons.filter(
+        (lesson) => lesson.progress[0]?.completed,
+      ).length;
+      const hasQuiz = module._count.quizzes > 0;
+      const quizPassed = module.quizAttempts.length > 0;
+      return {
+        moduleId: module.id,
+        title: module.title,
+        totalLessons: moduleLessons.length,
+        completedLessons: doneLessons,
+        hasQuiz,
+        quizPassed,
+        completed:
+          doneLessons === moduleLessons.length &&
+          (!hasQuiz || quizPassed),
+      };
+    });
+
+    const totalAssessments =
+      modules.filter((module) => module._count.quizzes > 0).length +
+      (legacyQuizCount > 0 ? 1 : 0);
+    const completedAssessments =
+      moduleProgress.filter((module) => module.hasQuiz && module.quizPassed)
+        .length +
+      (legacyQuizCount > 0 && legacyAttempt ? 1 : 0);
+    const totalUnits = total + totalAssessments;
+    const completedUnits = completedLessons + completedAssessments;
     const percentage =
-      total === 0 ? 0 : Math.round((completedLessons / total) * 100);
+      totalUnits === 0 ? 0 : Math.round((completedUnits / totalUnits) * 100);
 
     const currentLesson = lessons.find(
       (l: LessonWithProgress) => !l.progress[0]?.completed,
@@ -89,6 +136,11 @@ class ProgressService {
       courseId,
       totalLessons: total,
       completedLessons,
+      totalAssessments,
+      completedAssessments,
+      totalUnits,
+      completedUnits,
+      moduleProgress,
       completedLessonIds: lessons
         .filter((lesson) => lesson.progress[0]?.completed)
         .map((lesson) => lesson.id),
@@ -107,6 +159,17 @@ class ProgressService {
     });
 
     if (!latestRecord || !latestRecord.lesson) return null;
+
+    const enrollment = await prisma.enrollment.findUnique({
+      where: {
+        userId_courseId: {
+          userId,
+          courseId: latestRecord.lesson.courseId,
+        },
+      },
+      select: { id: true },
+    });
+    if (!enrollment) return null;
 
     return this.getCourseProgress(userId, latestRecord.lesson.courseId);
   }
@@ -146,17 +209,15 @@ class ProgressService {
       },
     });
 
-    const overview = enrollments.map((enrollment) => {
+    const overview = await Promise.all(enrollments.map(async (enrollment) => {
       const { course } = enrollment;
-      const totalLessons = course.lessons.length;
+      const courseProgress = await this.getCourseProgress(userId, course.id);
+      const totalLessons = courseProgress.totalLessons;
       const completedLessonIds = course.lessons
         .filter((lesson) => lesson.progress[0]?.completed)
         .map((lesson) => lesson.id);
       const completedLessons = completedLessonIds.length;
-      const percentage =
-        totalLessons === 0
-          ? 0
-          : Math.round((completedLessons / totalLessons) * 100);
+      const percentage = courseProgress.percentage;
       const currentLesson = course.lessons.find(
         (lesson) => !lesson.progress[0]?.completed,
       );
@@ -186,19 +247,25 @@ class ProgressService {
         },
         totalLessons,
         completedLessons,
+        totalAssessments: courseProgress.totalAssessments,
+        completedAssessments: courseProgress.completedAssessments,
+        totalUnits: courseProgress.totalUnits,
+        completedUnits: courseProgress.completedUnits,
+        moduleProgress: courseProgress.moduleProgress,
         completedLessonIds,
         percentage,
         currentLessonId: currentLesson?.id ?? null,
         lastActivityAt: lastActivityAt ?? enrollment.enrolledAt,
         enrolledAt: enrollment.enrolledAt,
         status:
-          totalLessons > 0 && completedLessons >= totalLessons
+          courseProgress.totalUnits > 0 &&
+          courseProgress.completedUnits >= courseProgress.totalUnits
             ? "COMPLETED"
-            : completedLessons > 0
+            : courseProgress.completedUnits > 0
               ? "IN_PROGRESS"
               : "NOT_STARTED",
       };
-    });
+    }));
 
     return overview.sort(
       (first, second) =>

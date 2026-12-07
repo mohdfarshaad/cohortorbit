@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +25,8 @@ function QuizPage() {
   const { user } = useAuth();
   const param = useParams();
   const slug = String(param.slug);
+  const searchParams = useSearchParams();
+  const moduleId = searchParams.get("moduleId") || undefined;
   const router = useRouter();
   const { getStudentCourses } = useEnrollment();
 
@@ -37,10 +39,14 @@ function QuizPage() {
     quizResult,
     getQuizResult,
     resetQuiz,
+    canAttempt,
+    checkCanAttemptQuiz,
+    clearQuizResult,
   } = useQuiz();
 
   const { billingAddress, getBillingAddress } = useBilling();
   const [accessChecked, setAccessChecked] = useState(false);
+  const [loadedQuizKey, setLoadedQuizKey] = useState<string | null>(null);
 
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<
@@ -87,10 +93,33 @@ function QuizPage() {
 
   useEffect(() => {
     if (course?.id) {
-      getQuizByCourse(course.id);
-      getQuizResult(course.id);
+      const requestKey = `${course.id}:${moduleId ?? "course"}`;
+      let active = true;
+      void Promise.resolve().then(async () => {
+        clearQuizResult();
+        await Promise.all([
+          getQuizByCourse(course.id, moduleId),
+          getQuizResult(course.id, moduleId),
+          checkCanAttemptQuiz(course.id, moduleId),
+        ]);
+        if (active) setLoadedQuizKey(requestKey);
+      });
+      return () => {
+        active = false;
+      };
     }
-  }, [course?.id, getQuizByCourse, getQuizResult]);
+  }, [
+    course?.id,
+    moduleId,
+    getQuizByCourse,
+    getQuizResult,
+    checkCanAttemptQuiz,
+    clearQuizResult,
+  ]);
+
+  const quizReady =
+    Boolean(course?.id) &&
+    loadedQuizKey === `${course?.id}:${moduleId ?? "course"}`;
 
   const handleRetry = () => {
     if (!course?.id) {
@@ -99,7 +128,7 @@ function QuizPage() {
     setCurrentQuestion(0);
     setAnswers([]);
     setSelected(null);
-    if (resetQuiz) resetQuiz(course?.id);
+    if (resetQuiz) void resetQuiz(course.id, moduleId);
     router.refresh();
   };
 
@@ -119,15 +148,16 @@ function QuizPage() {
       if (!course?.id) return;
       await submitQuizAttempt({
         courseId: course.id,
+        moduleId,
         answers: newAnswers,
       });
-      await getQuizResult(course.id);
+      await getQuizResult(course.id, moduleId);
     }
   };
 
   const loading = courseLoading || quizLoading;
 
-  if (loading || !accessChecked || !courseQuiz) {
+  if (loading || !accessChecked || !quizReady || !courseQuiz) {
     return <QuizSkeleton />;
   }
 
@@ -145,11 +175,16 @@ function QuizPage() {
         <h3 className="text-lg font-semibold">No Quiz Available</h3>
 
         <p className="text-sm text-muted-foreground max-w-sm">
-          This course does not have a quiz yet. Complete the lessons and check
-          back later when the instructor adds one.
+          {moduleId
+            ? "This module does not have a quiz yet."
+            : "This course does not have a legacy course quiz."}
         </p>
       </div>
     );
+  }
+
+  if (!course) {
+    return <QuizSkeleton />;
   }
 
   if (quizResult) {
@@ -170,6 +205,9 @@ function QuizPage() {
               <h2 className="text-3xl font-bold">
                 Quiz {hasPassed ? "Passed!" : "Failed"}
               </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Attempt {quizResult.attemptCount}
+              </p>
               <p className="text-muted-foreground mt-2 font-medium text-lg">
                 Your Score:
                 <span className={hasPassed ? "text-green-600" : "text-red-600"}>
@@ -239,7 +277,7 @@ function QuizPage() {
                     variant="outline"
                     className="w-full group"
                     onClick={() =>
-                      router.push(`/learn/courses/${course?.slug}`)
+                      router.push(`/learn/courses/${course.slug}/lessons`)
                     }
                   >
                     Return to Course Dashboard
@@ -269,6 +307,28 @@ function QuizPage() {
     );
   }
 
+  if (!canAttempt) {
+    return (
+      <div className="mx-auto mt-10 max-w-xl p-4">
+        <Card>
+          <CardContent className="space-y-4 p-8 text-center">
+            <h2 className="text-xl font-semibold">Quiz locked</h2>
+            <p className="text-sm text-muted-foreground">
+              Complete every lesson in this {moduleId ? "module" : "course"} to
+              unlock the quiz.
+            </p>
+            <Button
+              variant="outline"
+              onClick={() => router.push(`/learn/courses/${course.slug}/lessons`)}
+            >
+              Return to lessons
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   const quiz = courseQuiz[currentQuestion];
 
   return (
@@ -277,7 +337,7 @@ function QuizPage() {
         <CardHeader className="pb-2">
           <div className="flex justify-between items-center mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              Assessment
+              {moduleId ? "Module assessment" : "Course assessment"}
             </span>
             <span className="text-xs text-muted-foreground">
               Question {currentQuestion + 1} of {courseQuiz.length}
@@ -336,7 +396,13 @@ function QuizPage() {
   );
 }
 
-export default QuizPage;
+export default function QuizPageWithSearchParams() {
+  return (
+    <Suspense fallback={<QuizSkeleton />}>
+      <QuizPage />
+    </Suspense>
+  );
+}
 
 export function QuizSkeleton() {
   return (

@@ -14,7 +14,11 @@ class LessonController {
   ) => {
     try {
       const courseId = String(req.params.courseId);
-      const lessons = await this.lessonService.getLessonsByCourse(courseId);
+      const lessons = await this.lessonService.getLessonsByCourse(
+        courseId,
+        req.user!.id,
+        req.user!.role,
+      );
       res.json(
         new ApiResponse(200, lessons, "Instructor lessons fetched successfull"),
       );
@@ -26,7 +30,11 @@ class LessonController {
   getLessonById = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const lessonId = String(req.params.lessonId);
-      const lesson = await this.lessonService.getLessonById(lessonId);
+      const lesson = await this.lessonService.getLessonById(
+        lessonId,
+        req.user!.id,
+        req.user!.role,
+      );
       res.json(
         new ApiResponse(200, lesson, "Lesson fetched by id successfuly"),
       );
@@ -42,7 +50,11 @@ class LessonController {
         order: Number(req.body.order),
       });
       const courseId = String(req.params.courseId);
-      const lesson = await this.lessonService.createLesson(courseId, dto);
+      const lesson = await this.lessonService.createLesson(
+        req.user!.id,
+        courseId,
+        dto,
+      );
       res.json(new ApiResponse(200, lesson, "Lesson Created successfully"));
     } catch (error) {
       next(error);
@@ -66,6 +78,7 @@ class LessonController {
       }
 
       const result = await LessonService.uploadLessonVideo(
+        req.user!.id,
         lessonId,
         files.video[0].path,
       );
@@ -97,6 +110,7 @@ class LessonController {
       }
 
       const result = await LessonService.uploadLessonResource(
+        req.user!.id,
         lessonId,
         uploaded.path,
         uploaded.originalname,
@@ -118,7 +132,11 @@ class LessonController {
           req.body.order === undefined ? undefined : Number(req.body.order),
       });
       const lessonId = String(req.params.lessonId);
-      const lesson = await this.lessonService.updateLesson(lessonId, dto);
+      const lesson = await this.lessonService.updateLesson(
+        req.user!.id,
+        lessonId,
+        dto,
+      );
       res.json(new ApiResponse(200, lesson, "Lesson updated successfull"));
     } catch (error) {
       next(error);
@@ -128,7 +146,7 @@ class LessonController {
   deleteLesson = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const lessonId = String(req.params.lessonId);
-      await this.lessonService.deleteLesson(lessonId);
+      await this.lessonService.deleteLesson(req.user!.id, lessonId);
       res.json(new ApiResponse(200, {}, "Lesson is deleted"));
     } catch (error) {
       next(error);

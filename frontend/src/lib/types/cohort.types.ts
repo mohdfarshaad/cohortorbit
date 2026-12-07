@@ -30,6 +30,7 @@ export interface Cohort {
   id: string;
   name: string;
   description?: string | null;
+  imageUrl?: string | null;
   courseId: string;
   instructorId: string;
   startDate: string;

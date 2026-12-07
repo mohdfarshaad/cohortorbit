@@ -16,6 +16,19 @@ export type CourseProgress = {
   courseId: string;
   totalLessons: number;
   completedLessons: number;
+  totalAssessments: number;
+  completedAssessments: number;
+  totalUnits: number;
+  completedUnits: number;
+  moduleProgress: {
+    moduleId: string;
+    title: string;
+    totalLessons: number;
+    completedLessons: number;
+    hasQuiz: boolean;
+    quizPassed: boolean;
+    completed: boolean;
+  }[];
   percentage: number;
   currentLessonId: string | null;
 };

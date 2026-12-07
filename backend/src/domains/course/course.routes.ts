@@ -1,7 +1,11 @@
 import { Router } from "express";
 import CourseService from "./course.service.js";
 import CourseController from "./course.controller.js";
-import { isInstructor, verifyJWT } from "../../middlewares/auth.middleware.js";
+import {
+  isInstructor,
+  optionalJWT,
+  verifyJWT,
+} from "../../middlewares/auth.middleware.js";
 import { uploadLessonAssets } from "../../utils/multer.js";
 
 
@@ -10,9 +14,15 @@ const service = new CourseService();
 const controller = new CourseController(service);
 
 router.get("/me", verifyJWT, isInstructor, controller.getInstructorCourses);
+router.get(
+  "/instructor/slug/:slug",
+  verifyJWT,
+  isInstructor,
+  controller.getInstructorCourseBySlug,
+);
 
 router.get("/", controller.getAllCourses);
-router.get("/slug/:slug", controller.getCourseBySlug);
+router.get("/slug/:slug", optionalJWT, controller.getCourseBySlug);
 router.get("/:courseId", verifyJWT, controller.getCourseById);
 
 router.post("/", verifyJWT, isInstructor, controller.createCourse);

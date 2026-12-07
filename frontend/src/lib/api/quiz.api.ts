@@ -3,10 +3,20 @@ import { CreateQuizDTO, UpdateQuizDTO } from "../schemas/quiz.schema";
 import { Quiz, QuizAttempt } from "../types/quiz.types";
 
 export const QuizAPI = {
-  getQuizByCourse: (courseId: string) =>
-    http<ApiResponse<Quiz[]>>(`/quiz/course/${courseId}`, {
+  getQuizByCourse: (
+    courseId: string,
+    moduleId?: string,
+    allModules = false,
+  ) =>
+    http<ApiResponse<Quiz[]>>(
+      `/quiz/course/${courseId}?${new URLSearchParams({
+        ...(moduleId ? { moduleId } : {}),
+        ...(allModules ? { all: "true" } : {}),
+      }).toString()}`,
+      {
       method: "GET",
-    }),
+      },
+    ),
   createQuiz: (data: CreateQuizDTO) =>
     http<ApiResponse<Quiz>>(`/quiz`, {
       method: "POST",
@@ -26,6 +36,7 @@ export const QuizAPI = {
 
   submitQuizAttempt: (data: {
     courseId: string;
+    moduleId?: string;
     answers: { questionId: string; answer: string }[];
   }) =>
     http<ApiResponse<QuizAttempt>>(`/quiz/attempt`, {
@@ -33,19 +44,25 @@ export const QuizAPI = {
       body: JSON.stringify(data),
     }),
 
-  getQuizResult: (courseId: string) =>
-    http<ApiResponse<QuizAttempt>>(`/quiz/result/${courseId}`, {
+  getQuizResult: (courseId: string, moduleId?: string) =>
+    http<ApiResponse<QuizAttempt>>(
+      `/quiz/result/${courseId}${moduleId ? `?moduleId=${encodeURIComponent(moduleId)}` : ""}`,
+      {
       method: "GET",
-    }),
+      },
+    ),
 
-  resetQuiz: (courseId: string) =>
-    http<ApiResponse<boolean>>(`/quiz/reset/${courseId}`, {
+  resetQuiz: (courseId: string, moduleId?: string) =>
+    http<ApiResponse<boolean>>(
+      `/quiz/reset/${courseId}${moduleId ? `?moduleId=${encodeURIComponent(moduleId)}` : ""}`,
+      {
       method: "DELETE",
-    }),
+      },
+    ),
 
-  canAttemptQuiz: (courseId: string) =>
+  canAttemptQuiz: (courseId: string, moduleId?: string) =>
     http<ApiResponse<{ canAttempt: boolean }>>(
-      `/quiz/can-attempt/${courseId}`,
+      `/quiz/can-attempt/${courseId}${moduleId ? `?moduleId=${encodeURIComponent(moduleId)}` : ""}`,
       {
         method: "GET",
       },

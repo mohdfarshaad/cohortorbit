@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Plus, Trash2, Users } from "lucide-react";
+import { CalendarDays, Plus, Radio, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
+import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -44,12 +45,13 @@ const emptyForm = {
 };
 
 export default function StudioCohortsPage() {
-  const { cohorts, loading, error, fetchInstructorCohorts, createCohort, deleteCohort } =
+  const { cohorts, loading, error, fetchInstructorCohorts, createCohort, uploadCohortImage, deleteCohort } =
     useCohorts();
   const { courses, fetchInstructorCourses } = useCourses();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   useEffect(() => {
     void fetchInstructorCohorts();
@@ -78,15 +80,28 @@ export default function StudioCohortsPage() {
       endDate: new Date(form.endDate).toISOString(),
     };
     const result = await createCohort(payload);
-    setSaving(false);
 
     if (!result) {
+      setSaving(false);
       toast.error("Cohort could not be created");
       return;
     }
 
+    let imageUploaded = true;
+    if (imageFile) {
+      const formData = new FormData();
+      formData.append("image", imageFile);
+      imageUploaded = Boolean(
+        await uploadCohortImage(result.id, formData),
+      );
+      await fetchInstructorCohorts();
+    }
+
+    setSaving(false);
     toast.success("Cohort created");
+    if (!imageUploaded) toast.error("Cohort created, but image upload failed");
     setForm(emptyForm);
+    setImageFile(null);
     setOpen(false);
   };
 
@@ -105,10 +120,18 @@ export default function StudioCohortsPage() {
             Create time-bound learning groups and manage their students.
           </p>
         </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="mr-2 size-4" />
-          New cohort
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href="/studio/sessions">
+              <Radio className="mr-2 size-4" />
+              Live sessions
+            </Link>
+          </Button>
+          <Button onClick={() => setOpen(true)}>
+            <Plus className="mr-2 size-4" />
+            New cohort
+          </Button>
+        </div>
       </header>
 
       {error && (
@@ -144,6 +167,17 @@ export default function StudioCohortsPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {cohorts.map((cohort) => (
             <Card key={cohort.id}>
+              {cohort.imageUrl && (
+                <div className="relative aspect-[2.4/1] overflow-hidden rounded-t-xl">
+                  <Image
+                    src={cohort.imageUrl}
+                    alt={`${cohort.name} cohort`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                </div>
+              )}
               <CardHeader className="flex flex-row items-start justify-between gap-3">
                 <div>
                   <CardTitle className="text-lg">{cohort.name}</CardTitle>
@@ -189,7 +223,13 @@ export default function StudioCohortsPage() {
         </div>
       )}
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(isOpen) => {
+          setOpen(isOpen);
+          if (!isOpen) setImageFile(null);
+        }}
+      >
         <DialogContent>
           <form onSubmit={handleSubmit}>
             <DialogHeader>
@@ -219,6 +259,18 @@ export default function StudioCohortsPage() {
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div className="grid gap-2">
+                <Label htmlFor="cohort-image">Cohort image</Label>
+                <Input
+                  id="cohort-image"
+                  type="file"
+                  accept="image/*"
+                  onChange={(event) =>
+                    setImageFile(event.currentTarget.files?.[0] ?? null)
+                  }
+                />
               </div>
 
               <div className="grid gap-2">

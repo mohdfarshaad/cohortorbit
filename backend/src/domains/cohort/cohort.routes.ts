@@ -6,6 +6,7 @@ import {
 } from "../../middlewares/auth.middleware.js";
 import CohortController from "./cohort.controller.js";
 import CohortService from "./cohort.service.js";
+import { uploadLessonAssets } from "../../utils/multer.js";
 
 const router = Router();
 const service = new CohortService();
@@ -27,6 +28,13 @@ router.post("/", verifyJWT, isInstructor, controller.createCohort);
 router.get("/:cohortId/preview", controller.getCohortPreview);
 router.get("/:cohortId", verifyJWT, controller.getCohortById);
 router.put("/:cohortId", verifyJWT, isInstructor, controller.updateCohort);
+router.post(
+  "/:cohortId/image",
+  verifyJWT,
+  isInstructor,
+  uploadLessonAssets.fields([{ name: "image", maxCount: 1 }]),
+  controller.uploadCohortImage,
+);
 router.delete("/:cohortId", verifyJWT, isInstructor, controller.deleteCohort);
 
 router.post("/:cohortId/join", verifyJWT, isStudent, controller.joinCohort);

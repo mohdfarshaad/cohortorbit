@@ -24,6 +24,7 @@ export interface CreatorCohort {
   id: string;
   name: string;
   description?: string | null;
+  imageUrl?: string | null;
   startDate: string;
   endDate: string;
   course: { id: string; title: string; slug: string };

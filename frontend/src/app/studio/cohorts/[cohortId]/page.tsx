@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import Image from "next/image";
 import { ArrowLeft, CalendarDays, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 
@@ -79,6 +80,17 @@ export default function StudioCohortDetailPage() {
       </Button>
 
       <Card>
+        {cohort.imageUrl && (
+          <div className="relative aspect-[3/1] overflow-hidden rounded-t-xl">
+            <Image
+              src={cohort.imageUrl}
+              alt={`${cohort.name} cohort`}
+              fill
+              sizes="(max-width: 768px) 100vw, 75vw"
+              className="object-cover"
+            />
+          </div>
+        )}
         <CardContent className="space-y-3 p-6">
           <div>
             <p className="text-sm font-medium text-primary">Cohort</p>

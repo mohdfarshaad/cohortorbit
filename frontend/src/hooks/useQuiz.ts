@@ -15,10 +15,16 @@ function useQuiz() {
   const [quizResult, setQuizResult] = useState<QuizAttempt | null>(null);
   const [canAttempt, setCanAttempt] = useState<boolean>(false);
 
+  const clearQuizResult = useCallback(() => {
+    setQuizResult(null);
+    setCanAttempt(false);
+    setCourseQuiz([]);
+  }, []);
+
   const getQuizByCourse = useCallback(
-    async (courseId: string) => {
+    async (courseId: string, moduleId?: string, allModules = false) => {
       const res = await run<ApiResponse<Quiz[]>>(() =>
-        QuizAPI.getQuizByCourse(courseId),
+        QuizAPI.getQuizByCourse(courseId, moduleId, allModules),
       );
       if (!res) return null;
       setCourseQuiz(res.data);
@@ -28,9 +34,9 @@ function useQuiz() {
   );
 
   const resetQuiz = useCallback(
-    async (courseId: string) => {
+    async (courseId: string, moduleId?: string) => {
       const res = await run<ApiResponse<boolean>>(() =>
-        QuizAPI.resetQuiz(courseId),
+        QuizAPI.resetQuiz(courseId, moduleId),
       );
       if (!res) return false;
       setQuizResult(null);
@@ -76,6 +82,7 @@ function useQuiz() {
   const submitQuizAttempt = useCallback(
     async (data: {
       courseId: string;
+      moduleId?: string;
       answers: { questionId: string; answer: string }[];
     }) => {
       const res = await run<ApiResponse<QuizAttempt>>(() =>
@@ -90,9 +97,9 @@ function useQuiz() {
   );
 
   const getQuizResult = useCallback(
-    async (courseId: string) => {
+    async (courseId: string, moduleId?: string) => {
       const res = await run<ApiResponse<QuizAttempt>>(() =>
-        QuizAPI.getQuizResult(courseId),
+        QuizAPI.getQuizResult(courseId, moduleId),
       );
       if (!res) return null;
 
@@ -103,9 +110,9 @@ function useQuiz() {
   );
 
   const checkCanAttemptQuiz = useCallback(
-    async (courseId: string) => {
+    async (courseId: string, moduleId?: string) => {
       const res = await run<ApiResponse<{ canAttempt: boolean }>>(() =>
-        QuizAPI.canAttemptQuiz(courseId),
+        QuizAPI.canAttemptQuiz(courseId, moduleId),
       );
       if (!res) return null;
 
@@ -121,6 +128,7 @@ function useQuiz() {
     courseQuiz,
     quizResult,
     canAttempt,
+    clearQuizResult,
     loading,
     error,
 

@@ -107,4 +107,15 @@ describe("quiz schema", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("requires the correct answer to match an available option", () => {
+    expect(
+      createQuizSchema.safeParse({
+        courseId: "clh3x1k0c0000abc123def456",
+        question: "Which language runs in a browser?",
+        options: ["JavaScript", "Python"],
+        answer: "Ruby",
+      }).success,
+    ).toBe(false);
+  });
 });

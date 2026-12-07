@@ -3,7 +3,15 @@
 import { useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, CheckCircle2, Compass, Flame, LogIn, Sparkles, Users } from "lucide-react";
+import {
+  BookOpen,
+  CheckCircle2,
+  Compass,
+  Flame,
+  LogIn,
+  Sparkles,
+  Users,
+} from "lucide-react";
 
 import { LearnCourseCard } from "@/components/learn/LearnCourseCard";
 import { CoursesSkeleton } from "@/components/common/CoursesSkelton";
@@ -18,11 +26,7 @@ export default function MyCoursesPage() {
   const { user, loading: authLoading } = useAuth();
   const { enrolledCourses, loading, error, getStudentCourses } =
     useEnrollment();
-  const {
-    overview,
-    loading: progressLoading,
-    fetchOverview,
-  } = useProgress();
+  const { overview, loading: progressLoading, fetchOverview } = useProgress();
 
   useEffect(() => {
     if (authLoading || user?.role !== Role.STUDENT) return;
@@ -31,8 +35,7 @@ export default function MyCoursesPage() {
   }, [authLoading, user, getStudentCourses, fetchOverview]);
 
   const progressByCourseId = useMemo(
-    () =>
-      new Map(overview.map((item) => [item.courseId, item])),
+    () => new Map(overview.map((item) => [item.courseId, item])),
     [overview],
   );
 
@@ -197,13 +200,7 @@ export default function MyCoursesPage() {
       ) : (
         <Card className="border-dashed">
           <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
-            <Image
-              src="/empty.svg"
-              alt=""
-              width={160}
-              height={160}
-              className="opacity-80"
-            />
+            <Image src="/empty.svg" alt="" fill className="opacity-80" />
             <div className="space-y-1">
               <h2 className="text-xl font-semibold">
                 Your learning starts here

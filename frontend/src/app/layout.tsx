@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { AuthProvider } from "@/providers/AuthProvider";
 import { MarketplaceProvider } from "@/providers/MarketplaceProvider";
+import { BRAND, BRAND_NAME } from "@/config/brand";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,8 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cohort",
-  description: "Powered by Zyverse Production",
+  title: BRAND_NAME,
+  description: BRAND.tagline,
 };
 
 export default function RootLayout({

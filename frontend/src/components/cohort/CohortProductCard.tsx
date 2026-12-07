@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   CalendarDays,
@@ -40,13 +41,25 @@ export function CohortProductCard({
 
   return (
     <Card className="group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-lg">
-      <div className="relative overflow-hidden border-b bg-gradient-to-br from-primary/15 via-primary/5 to-background p-5">
+      <div className="relative min-h-32 overflow-hidden border-b bg-gradient-to-br from-primary/15 via-primary/5 to-background p-5">
+        {cohort.imageUrl && (
+          <Image
+            src={cohort.imageUrl}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 33vw"
+            className="object-cover"
+          />
+        )}
+        {cohort.imageUrl && (
+          <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/65 to-background/25" />
+        )}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-primary/10 blur-2xl"
         />
 
-        <div className="relative flex items-start justify-between gap-3">
+        <div className="relative z-10 flex items-start justify-between gap-3">
           <div className="space-y-1.5">
             <Badge variant="secondary" className="gap-1">
               <Sparkles className="size-3" />

@@ -9,6 +9,16 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "res.cloudinary.com",
       },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "interactive-examples.mdn.mozilla.net",
+        pathname: "/**",
+      },
     ],
   },
 };

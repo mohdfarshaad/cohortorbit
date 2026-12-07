@@ -7,6 +7,7 @@ export interface Module {
   description?: string | null;
   order: number;
   lessons?: Lesson[];
+  _count?: { quizzes: number };
   createdAt?: string;
   updatedAt?: string;
 }

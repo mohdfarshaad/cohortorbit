@@ -4,6 +4,7 @@ import { User } from "./user.types";
 export interface Quiz {
   id: string;
   courseId: string;
+  moduleId?: string | null;
   question: string;
   options: string[];
   answer: string;
@@ -14,8 +15,10 @@ export interface QuizAttempt {
   id: string;
   userId: string;
   courseId: string;
+  moduleId?: string | null;
   score: number;
   passed: boolean;
+  attemptCount: number;
   createdAt: Date;
 
   user: User;

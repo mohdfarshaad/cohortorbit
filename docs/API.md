@@ -71,8 +71,9 @@ strings are converted to omitted values. Password updates accept
 |---|---|---|---|
 | `GET` | `/courses` | Public | List courses. |
 | `GET` | `/courses/me` | Instructor | List current instructor's courses. |
+| `GET` | `/courses/instructor/slug/:slug` | Instructor | Read an owned course, including drafts, for Studio editing. |
 | `GET` | `/courses/:courseId` | Authenticated | Get a course by ID. |
-| `GET` | `/courses/slug/:slug` | Authenticated | Get a course by slug. |
+| `GET` | `/courses/slug/:slug` | Public / enrolled | Read a published course; an owner or enrolled learner may also read an unpublished course. |
 | `POST` | `/courses` | Instructor | Create a course. |
 | `PUT` | `/courses/:courseId` | Instructor | Update a course. |
 | `DELETE` | `/courses/:courseId` | Instructor | Delete a course. |
@@ -95,8 +96,10 @@ Lesson creation uses `title`, optional `description`, and integer `order`
 `title` and `order` to the service. The lesson create/update controllers do not
 currently invoke that schema. Video upload is a separate multipart route.
 
-Course publication accepts a JSON body with `isPublished` as a boolean in
-practice; the controller reads that property directly.
+Publishing requires a course description and at least one complete lesson.
+Article/text lessons require content; video/stream lessons require a media URL;
+resource lessons require a resource URL. Only the course owner may update,
+publish, delete, or upload its thumbnail.
 
 **Known route collision:** the two lesson GET routes are both registered as
 `/:parameter`. Express matches the first route, so the single-lesson handler is
@@ -122,12 +125,15 @@ the intended endpoint but does not imply it works.
 | `GET` | `/quiz/result/:courseId` | Authenticated | Read an attempt result. |
 | `GET` | `/quiz/can-attempt/:courseId` | Authenticated | Check attempt eligibility. |
 | `DELETE` | `/quiz/reset/:courseId` | Authenticated | Reset a quiz result. |
+| `GET` | `/modules/course/:courseId` | Authenticated | Read ordered modules and lessons. |
 
-Quiz creation accepts `courseId`, `question` (5–500 characters), `options`
-(at least two strings), and a non-empty `answer`. The route enforces instructor
-role when creating, updating, or deleting quiz questions. The attempt, result,
-eligibility, and reset routes require authentication but do not add a separate
-student-role guard in their route definitions.
+Quiz creation accepts `courseId`, optional `moduleId`, `question` (5–500
+characters), `options` (at least two strings), and an `answer` that must match
+one of the options. Questions can be grouped into module quizzes. Existing
+course quizzes remain module-less for backward compatibility. Quiz management
+checks course ownership; learner quiz reads require enrollment and omit correct
+answers. Module quiz attempts are available after all module lessons are
+complete, and progress includes passed module quizzes and legacy course quizzes.
 
 Quiz-attempt body shape:
 
@@ -140,9 +146,15 @@ Quiz-attempt body shape:
 }
 ```
 
-The attempt controller reads these fields directly; there is no Zod schema
-applied to this request. A successful attempt response contains `score`,
-`passed`, `correct`, and `total`.
+The optional `moduleId` scopes an attempt to a module. A successful response
+contains `score`, `passed`, `correct`, `total`, and the learner's attempt count.
+
+## Cohorts, creator storefronts, and uploads
+
+Creators can upload an optional cohort image with `POST /cohorts/:cohortId/image`
+using multipart field `image`. Cohort images are returned in cohort listings,
+details, and creator profiles. Creator storefront pages use the path
+`/creator/:creatorId` and list only that creator's published courses.
 
 ## Orders and payments
 

@@ -14,9 +14,11 @@ const prisma = new PrismaClient();
 const seedPassword = "bl9saW1pdD0xJmNvbm5lY3Rfd";
 const passwordHash = await bcrypt.hash(seedPassword, 10);
 
-// Text-based demo content only: no uploaded files, images, or PDFs.
+// Demo media uses public URLs; the seed does not upload files.
 const SAMPLE_ARTICLE =
   "https://developer.mozilla.org/en-US/docs/Web/JavaScript";
+const SAMPLE_VIDEO =
+  "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
 const SAMPLE_STREAM = "https://www.youtube.com/watch?v=W6NZfCO5SIk";
 const SAMPLE_TWITCH = "https://www.twitch.tv/videos/1234567890";
 
@@ -28,6 +30,7 @@ const addDays = (days: number, hour = 18) => {
 };
 
 interface SeedQuiz {
+  moduleOrder?: number;
   question: string;
   options: string[];
   answer: string;
@@ -56,6 +59,7 @@ interface SeedCohort {
   courseSlug: string;
   name: string;
   description: string;
+  imageUrl: string;
   startInDays: number;
   endInDays: number;
   memberEmails: string[];
@@ -449,6 +453,8 @@ const cohorts: SeedCohort[] = [
     name: "JS Launchpad — January 2027",
     description:
       "A beginner-friendly cohort that meets twice a week. We build a small app together and review each other's code.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=80",
     startInDays: 14,
     endInDays: 74,
     memberEmails: [
@@ -462,6 +468,8 @@ const cohorts: SeedCohort[] = [
     name: "JS Launchpad — March 2027",
     description:
       "Weekend cohort for people switching careers. Focus on fundamentals and interview-style exercises.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=1200&q=80",
     startInDays: 60,
     endInDays: 120,
     memberEmails: ["diego@student.dev"],
@@ -471,6 +479,8 @@ const cohorts: SeedCohort[] = [
     name: "API Builders — February 2027",
     description:
       "Build and deploy a production-shaped REST API with authentication and tests.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80",
     startInDays: 21,
     endInDays: 81,
     memberEmails: ["liam@student.dev", "noah@student.dev"],
@@ -480,6 +490,8 @@ const cohorts: SeedCohort[] = [
     name: "React Studio — January 2027",
     description:
       "Design systems, accessibility, and performance. Bring a product idea and ship it.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=80",
     startInDays: 10,
     endInDays: 70,
     memberEmails: ["maya@student.dev", "diego@student.dev"],
@@ -821,19 +833,36 @@ async function seedCourses() {
       });
     }
 
-    const quizCount = await prisma.quiz.count({
-      where: { courseId: createdCourse.id },
-    });
+    for (const quiz of course.quizzes) {
+      const module = modules.find(
+        (item) => item.order === (quiz.moduleOrder ?? 2),
+      );
+      if (!module) {
+        throw new Error(
+          `Module ${quiz.moduleOrder ?? 2} is missing for ${course.slug}`,
+        );
+      }
 
-    if (quizCount === 0) {
-      await prisma.quiz.createMany({
-        data: course.quizzes.map((quiz) => ({
-          question: quiz.question,
-          options: quiz.options,
-          answer: quiz.answer,
-          courseId: createdCourse.id,
-        })),
+      const existingQuiz = await prisma.quiz.findFirst({
+        where: { courseId: createdCourse.id, question: quiz.question },
+        select: { id: true },
       });
+      const data = {
+        question: quiz.question,
+        options: quiz.options,
+        answer: quiz.answer,
+        courseId: createdCourse.id,
+        moduleId: module.id,
+      };
+
+      if (existingQuiz) {
+        await prisma.quiz.update({
+          where: { id: existingQuiz.id },
+          data,
+        });
+      } else {
+        await prisma.quiz.create({ data });
+      }
     }
   }
 
@@ -851,7 +880,14 @@ Key takeaways:
 - Recognise the common mistakes and how to avoid them.
 - Apply the idea in a small exercise before moving on.`;
 
-  const formats = ["TEXT", "ARTICLE", "YOUTUBE", "TWITCH", "RESOURCE"] as const;
+  const formats = [
+    "TEXT",
+    "ARTICLE",
+    "VIDEO",
+    "YOUTUBE",
+    "TWITCH",
+    "RESOURCE",
+  ] as const;
 
   const format = formats[title.length % formats.length];
 
@@ -863,6 +899,16 @@ Key takeaways:
         content:
           "Watch the walkthrough, then recreate the example in your own editor.",
         videoUrl: SAMPLE_STREAM,
+        resourceUrl: null,
+        resourceName: null,
+      };
+    case "VIDEO":
+      return {
+        type: LessonType.VIDEO,
+        description,
+        content:
+          "Watch the short video, then recreate the example in your own editor.",
+        videoUrl: SAMPLE_VIDEO,
         resourceUrl: null,
         resourceName: null,
       };
@@ -929,8 +975,7 @@ async function seedStudentActivity(coursesBySlug: Map<string, SeededCourse>) {
       .filter(
         (
           course,
-        ): course is { id: string; instructorId: string; slug: string } =>
-          Boolean(course),
+        ): course is SeededCourse => Boolean(course),
       );
 
     for (const [index, course] of enrolledCourses.entries()) {
@@ -967,25 +1012,6 @@ async function seedStudentActivity(coursesBySlug: Map<string, SeededCourse>) {
       });
 
       const completedCount = Math.min(student.completedLessons, lessons.length);
-      const isCompleted = completedCount >= lessons.length;
-
-      await prisma.enrollment.upsert({
-        where: {
-          userId_courseId: { userId: record.id, courseId: course.id },
-        },
-        update: {},
-        create: {
-          userId: record.id,
-          courseId: course.id,
-          orderId: order.id,
-          status: isCompleted
-            ? EnrollmentStatus.COMPLETED
-            : EnrollmentStatus.ACTIVE,
-          enrolledAt: paidAt,
-          completedAt: isCompleted ? addDays(-1) : null,
-        },
-      });
-
       for (const lesson of lessons.slice(0, completedCount)) {
         await prisma.userProgress.upsert({
           where: {
@@ -1000,6 +1026,65 @@ async function seedStudentActivity(coursesBySlug: Map<string, SeededCourse>) {
           },
         });
       }
+
+      const quizModules = await prisma.module.findMany({
+        where: { courseId: course.id, quizzes: { some: {} } },
+        select: {
+          id: true,
+          lessons: { select: { order: true } },
+        },
+      });
+
+      for (const module of quizModules) {
+        const moduleLessonsCompleted =
+          module.lessons.length > 0 &&
+          module.lessons.every((lesson) => lesson.order <= completedCount);
+        if (!moduleLessonsCompleted) continue;
+
+        await prisma.quizAttempt.upsert({
+          where: {
+            userId_moduleId: { userId: record.id, moduleId: module.id },
+          },
+          update: { score: 80, passed: true },
+          create: {
+            userId: record.id,
+            courseId: course.id,
+            moduleId: module.id,
+            score: 80,
+            passed: true,
+          },
+        });
+      }
+
+      const allModuleQuizzesPassed = quizModules.every(
+        (module) =>
+          module.lessons.length > 0 &&
+          module.lessons.every((lesson) => lesson.order <= completedCount),
+      );
+      const isCompleted =
+        completedCount >= lessons.length && allModuleQuizzesPassed;
+
+      await prisma.enrollment.upsert({
+        where: {
+          userId_courseId: { userId: record.id, courseId: course.id },
+        },
+        update: {
+          status: isCompleted
+            ? EnrollmentStatus.COMPLETED
+            : EnrollmentStatus.ACTIVE,
+          completedAt: isCompleted ? addDays(-1) : null,
+        },
+        create: {
+          userId: record.id,
+          courseId: course.id,
+          orderId: order.id,
+          status: isCompleted
+            ? EnrollmentStatus.COMPLETED
+            : EnrollmentStatus.ACTIVE,
+          enrolledAt: paidAt,
+          completedAt: isCompleted ? addDays(-1) : null,
+        },
+      });
     }
 
     // Reviews for the first two enrolled courses.
@@ -1017,23 +1102,6 @@ async function seedStudentActivity(coursesBySlug: Map<string, SeededCourse>) {
             index % 2 === 0
               ? "Clear explanations and useful exercises. The module structure makes it easy to pick up where I left off."
               : "Solid course. I would have liked one more project at the end, but the lessons are excellent.",
-        },
-      });
-    }
-
-    // Quiz attempt for the first course.
-    const firstCourse = enrolledCourses[0];
-    if (firstCourse) {
-      await prisma.quizAttempt.upsert({
-        where: {
-          userId_courseId: { userId: record.id, courseId: firstCourse.id },
-        },
-        update: {},
-        create: {
-          userId: record.id,
-          courseId: firstCourse.id,
-          score: 80,
-          passed: true,
         },
       });
     }
@@ -1099,18 +1167,21 @@ async function seedCohorts(coursesBySlug: Map<string, SeededCourse>) {
       where: { name: cohort.name, courseId: course.id },
     });
 
-    const record =
-      existing ??
-      (await prisma.cohort.create({
-        data: {
-          name: cohort.name,
-          description: cohort.description,
-          courseId: course.id,
-          instructorId: course.instructorId,
-          startDate: addDays(cohort.startInDays, 9),
-          endDate: addDays(cohort.endInDays, 9),
-        },
-      }));
+    const data = {
+      name: cohort.name,
+      description: cohort.description,
+      imageUrl: cohort.imageUrl,
+      courseId: course.id,
+      instructorId: course.instructorId,
+      startDate: addDays(cohort.startInDays, 9),
+      endDate: addDays(cohort.endInDays, 9),
+    };
+    const record = existing
+      ? await prisma.cohort.update({
+          where: { id: existing.id },
+          data,
+        })
+      : await prisma.cohort.create({ data });
 
     cohortsByName.set(cohort.name, record);
 

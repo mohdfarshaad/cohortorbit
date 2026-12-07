@@ -16,6 +16,7 @@ interface LessonItemProps {
 }
 
 export function LessonItem({
+  id,
   title,
   description,
   order,

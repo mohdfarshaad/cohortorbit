@@ -24,6 +24,7 @@ import {
   PlayCircle,
   IndianRupee,
   ChevronDown,
+  Eye,
 } from "lucide-react";
 
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
@@ -44,6 +45,13 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Lesson } from "@/lib/types/lesson.types";
 import { Module } from "@/lib/types/module.types";
 import { Quiz } from "@/lib/types/quiz.types";
@@ -60,7 +68,7 @@ function CourseDetailPage() {
     course,
     publishCourse,
     deleteCourse,
-    fetchCourseBySlug,
+    fetchInstructorCourseBySlug,
   } = useCourses();
 
   const {
@@ -102,24 +110,29 @@ function CourseDetailPage() {
   const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState<string | null>(null);
+  const [previewLesson, setPreviewLesson] = useState<Lesson | null>(null);
+  const [coursePreviewOpen, setCoursePreviewOpen] = useState(false);
 
   const [editingQuiz, setEditingQuiz] = useState<Quiz | null>(null);
   const [quizToDelete, setQuizToDelete] = useState<Quiz | null>(null);
+  const [selectedQuizModuleId, setSelectedQuizModuleId] = useState<
+    string | null
+  >(null);
 
   const [lessonsOpen, setLessonsOpen] = useState(true);
   const [quizOpen, setQuizOpen] = useState(false);
 
   useEffect(() => {
     if (slug) {
-      fetchCourseBySlug(slug);
+      fetchInstructorCourseBySlug(slug);
     }
-  }, [slug, fetchCourseBySlug]);
+  }, [slug, fetchInstructorCourseBySlug]);
 
   useEffect(() => {
     if (course?.id) {
       fetchLessonsByCourseId(course.id);
       fetchModules(course.id);
-      getQuizByCourse(course.id);
+      getQuizByCourse(course.id, undefined, true);
     }
   }, [course?.id, fetchLessonsByCourseId, fetchModules, getQuizByCourse]);
 
@@ -140,8 +153,16 @@ function CourseDetailPage() {
   const handleToggle = async (checked: boolean) => {
     if (!course) return;
 
-    await publishCourse(course.id, checked);
-    await fetchCourseBySlug(slug);
+    const updated = await publishCourse(course.id, checked);
+    if (!updated) {
+      toast.error(
+        checked
+          ? "Course could not be published. Check that the description and all lesson content are complete."
+          : "Course could not be unpublished",
+      );
+      return;
+    }
+    await fetchInstructorCourseBySlug(slug);
 
     toast.success(
       checked ? `${course.title} published` : `${course.title} unpublished`,
@@ -219,6 +240,7 @@ function CourseDetailPage() {
   };
 
   const sortedModules = [...modules].sort((a, b) => a.order - b.order);
+  const legacyQuizzes = courseQuiz.filter((quiz) => !quiz.moduleId);
   const nextModuleOrder =
     sortedModules.length > 0
       ? Math.max(...sortedModules.map((module) => module.order)) + 1
@@ -264,12 +286,17 @@ function CourseDetailPage() {
   };
 
   const handleDeleteModuleConfirm = async () => {
-    if (!moduleToDelete) return;
+    if (!moduleToDelete || !course) return;
 
     const removed = await deleteModule(moduleToDelete.id);
 
     if (removed) {
       toast.success("Module deleted. Its lessons are now ungrouped.");
+      await Promise.all([
+        fetchLessonsByCourseId(course.id),
+        fetchModules(course.id),
+        getQuizByCourse(course.id, undefined, true),
+      ]);
     } else {
       toast.error("Module could not be deleted");
     }
@@ -284,7 +311,11 @@ function CourseDetailPage() {
     const formData = new FormData();
     formData.append("video", file);
 
-    await uploadLessonVideo(lessonId, formData);
+    const uploaded = await uploadLessonVideo(lessonId, formData);
+    if (!uploaded) {
+      toast.error("Video could not be uploaded");
+      return;
+    }
 
     toast.success("Video uploaded successfully");
 
@@ -294,12 +325,16 @@ function CourseDetailPage() {
   const handleCreateQuiz = async (dto: CreateQuizDTO) => {
     if (!dto || !course) return;
 
-    const res = await createQuiz(dto);
+    const res = await createQuiz({
+      ...dto,
+      moduleId: selectedQuizModuleId,
+    });
 
     if (res) {
       toast.success("Quiz created successfullly");
       setIsQuizDialogOpen(false);
-      await getQuizByCourse(course.id);
+      setSelectedQuizModuleId(null);
+      await getQuizByCourse(course.id, undefined, true);
     }
   };
 
@@ -316,7 +351,7 @@ function CourseDetailPage() {
       toast.success("Quiz updated successfully");
       setEditingQuiz(null);
       setIsQuizDialogOpen(false);
-      await getQuizByCourse(course.id);
+      await getQuizByCourse(course.id, undefined, true);
     }
   };
 
@@ -331,7 +366,7 @@ function CourseDetailPage() {
     const success = await deleteQuiz(quizToDelete.id);
     if (success) {
       toast.success("Quiz deleted successfully");
-      await getQuizByCourse(course.id);
+      await getQuizByCourse(course.id, undefined, true);
     }
     setIsDeleteQuizModalOpen(false);
     setQuizToDelete(null);
@@ -413,6 +448,14 @@ function CourseDetailPage() {
             <Button onClick={handleEditCourse} className="gap-2">
               <Edit className="h-4 w-4" />
               Edit Course
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setCoursePreviewOpen(true)}
+              className="gap-2"
+            >
+              <Eye className="h-4 w-4" />
+              Preview Course
             </Button>
 
             <Button
@@ -507,6 +550,51 @@ function CourseDetailPage() {
                         {moduleLessons.length}{" "}
                         {moduleLessons.length === 1 ? "lesson" : "lessons"}
                       </p>
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-medium text-muted-foreground">
+                          {courseQuiz.filter((quiz) => quiz.moduleId === module.id).length} quiz questions
+                        </span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedQuizModuleId(module.id);
+                            setEditingQuiz(null);
+                            setIsQuizDialogOpen(true);
+                          }}
+                        >
+                          <Plus className="mr-1 size-3.5" />
+                          Add quiz question
+                        </Button>
+                      </div>
+                      {courseQuiz
+                        .filter((quiz) => quiz.moduleId === module.id)
+                        .map((quiz) => (
+                          <div
+                            key={quiz.id}
+                            className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
+                          >
+                            <p className="min-w-0 flex-1 text-sm font-medium">
+                              {quiz.question}
+                            </p>
+                            <div className="flex gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleEditQuiz(quiz)}
+                              >
+                                Edit
+                              </Button>
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => handleDeleteQuizClick(quiz)}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
                     </div>
 
                     <div className="flex shrink-0 gap-2">
@@ -582,6 +670,13 @@ function CourseDetailPage() {
                     <Button
                       variant="outline"
                       size="sm"
+                      onClick={() => setPreviewLesson(lesson)}
+                    >
+                      Preview
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => handleOpenUploadDialog(lesson.id)}
                     >
                       {lesson.videoUrl ? "Replace Video" : "Upload Video"}
@@ -610,7 +705,7 @@ function CourseDetailPage() {
         </Collapsible>
       )}
 
-      {/* Quiz Section */}
+      {/* Legacy quizzes created before module-level quizzes were introduced */}
       <Collapsible open={quizOpen} onOpenChange={setQuizOpen}>
         <div className="flex items-center justify-between">
           <CollapsibleTrigger className="flex items-center gap-2">
@@ -619,28 +714,25 @@ function CourseDetailPage() {
                 quizOpen ? "rotate-180" : ""
               }`}
             />
-            <h2 className="text-xl font-semibold">Quiz</h2>
+            <h2 className="text-xl font-semibold">Legacy course quiz</h2>
           </CollapsibleTrigger>
 
           <span className="text-sm text-muted-foreground">
-            {courseQuiz.length} Questions
+            {legacyQuizzes.length} Questions
           </span>
         </div>
 
         <Separator className="my-3" />
 
         <CollapsibleContent className="space-y-3">
-          {courseQuiz.length === 0 ? (
+          {legacyQuizzes.length === 0 ? (
             <div className="text-center py-10 border rounded-lg">
-              <p className="text-muted-foreground mb-3">No quiz created</p>
-
-              <Button onClick={() => setIsQuizDialogOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Create Quiz
-              </Button>
+              <p className="text-muted-foreground">
+                New quizzes are created inside their module.
+              </p>
             </div>
           ) : (
-            courseQuiz.map((quiz) => (
+            legacyQuizzes.map((quiz) => (
               <Card key={quiz.id}>
                 <CardContent className="p-4 space-y-3">
                   <p className="font-medium">{quiz.question}</p>
@@ -729,13 +821,135 @@ function CourseDetailPage() {
         mode={editingQuiz ? "edit" : "create"}
         open={isQuizDialogOpen}
         courseId={course.id}
+        moduleId={selectedQuizModuleId}
         quiz={editingQuiz || undefined}
         onOpenChange={() => {
           setIsQuizDialogOpen(false);
           setEditingQuiz(null);
+          setSelectedQuizModuleId(null);
         }}
         onSubmit={editingQuiz ? handleUpdateQuiz : handleCreateQuiz}
       />
+
+      <Dialog
+        open={Boolean(previewLesson)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewLesson(null);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{previewLesson?.title}</DialogTitle>
+            <DialogDescription>
+              Lesson preview · {previewLesson?.type?.toLowerCase() || "video"}
+            </DialogDescription>
+          </DialogHeader>
+          {previewLesson?.description && (
+            <p className="text-sm text-muted-foreground">
+              {previewLesson.description}
+            </p>
+          )}
+          {previewLesson?.type === "ARTICLE" ||
+          previewLesson?.type === "TEXT" ? (
+            <article className="max-h-[60vh] overflow-y-auto rounded-lg border bg-muted/20 p-5 leading-7">
+              {previewLesson.content || "No lesson content has been added."}
+            </article>
+          ) : previewLesson?.type === "VIDEO" && previewLesson.videoUrl ? (
+            <video
+              src={previewLesson.videoUrl}
+              controls
+              className="max-h-[65vh] w-full rounded-lg bg-black"
+            />
+          ) : previewLesson?.videoUrl ? (
+            <a
+              href={previewLesson.videoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="break-all text-sm text-primary underline"
+            >
+              Open lesson media
+            </a>
+          ) : previewLesson?.resourceUrl ? (
+            <a
+              href={previewLesson.resourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="break-all text-sm text-primary underline"
+            >
+              {previewLesson.resourceName || "Open lesson resource"}
+            </a>
+          ) : (
+            <p className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+              This lesson has no previewable content yet.
+            </p>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={coursePreviewOpen} onOpenChange={setCoursePreviewOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{course.title} · Course preview</DialogTitle>
+            <DialogDescription>
+              Review the course outline, lessons, and quizzes before publishing.
+            </DialogDescription>
+          </DialogHeader>
+          {course.description && (
+            <p className="whitespace-pre-line text-sm leading-6 text-muted-foreground">
+              {course.description}
+            </p>
+          )}
+          <div className="space-y-4">
+            {sortedModules.map((module) => {
+              const moduleLessons = sortedLessons.filter(
+                (lesson) => lesson.moduleId === module.id,
+              );
+              const moduleQuizzes = courseQuiz.filter(
+                (quiz) => quiz.moduleId === module.id,
+              );
+              return (
+                <section key={module.id} className="rounded-lg border p-4">
+                  <h3 className="font-semibold">
+                    Module {module.order}: {module.title}
+                  </h3>
+                  {module.description && (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {module.description}
+                    </p>
+                  )}
+                  <ol className="mt-3 list-inside list-decimal space-y-1 text-sm">
+                    {moduleLessons.map((lesson) => (
+                      <li key={lesson.id}>
+                        {lesson.title}
+                        <span className="ml-2 text-xs text-muted-foreground">
+                          {lesson.type?.toLowerCase() || "lesson"}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    {moduleQuizzes.length
+                      ? `${moduleQuizzes.length} quiz questions`
+                      : "No module quiz"}
+                  </p>
+                </section>
+              );
+            })}
+            {sortedLessons.some((lesson) => !lesson.moduleId) && (
+              <section className="rounded-lg border p-4">
+                <h3 className="font-semibold">Ungrouped lessons</h3>
+                <ol className="mt-3 list-inside list-decimal space-y-1 text-sm">
+                  {sortedLessons
+                    .filter((lesson) => !lesson.moduleId)
+                    .map((lesson) => (
+                      <li key={lesson.id}>{lesson.title}</li>
+                    ))}
+                </ol>
+              </section>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Dialogs */}
       <DeleteConfirmDialog

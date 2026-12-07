@@ -1,7 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import QuizService from "./quiz.service.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
-import { createQuizSchema, updateQuizSchema } from "./quiz.schema.js";
+import {
+  createQuizSchema,
+  submitQuizAttemptSchema,
+  updateQuizSchema,
+} from "./quiz.schema.js";
 
 
 class QuizController {
@@ -14,12 +18,15 @@ class QuizController {
   ) => {
     try {
       const userId = req.user!.id;
-      const { courseId, answers } = req.body;
+      const { courseId, moduleId, answers } = submitQuizAttemptSchema.parse(
+        req.body,
+      );
 
       const result = await this.quizService.submitQuizAttempt(
         userId,
         courseId,
         answers,
+        moduleId,
       );
 
       res.json(new ApiResponse(200, result, "Quiz submitted successfully"));
@@ -32,8 +39,14 @@ class QuizController {
     try {
       const userId = req.user!.id;
       const courseId = String(req.params.courseId);
+      const moduleId =
+        typeof req.query.moduleId === "string" ? req.query.moduleId : undefined;
 
-      const result = await this.quizService.getQuizResult(userId, courseId);
+      const result = await this.quizService.getQuizResult(
+        userId,
+        courseId,
+        moduleId,
+      );
 
       res.json(new ApiResponse(200, result, "Quiz result fetched"));
     } catch (error) {
@@ -45,8 +58,14 @@ class QuizController {
     try {
       const userId = req.user!.id;
       const courseId = String(req.params.courseId);
+      const moduleId =
+        typeof req.query.moduleId === "string" ? req.query.moduleId : undefined;
 
-      const result = await this.quizService.canAttemptQuiz(userId, courseId);
+      const result = await this.quizService.canAttemptQuiz(
+        userId,
+        courseId,
+        moduleId,
+      );
 
       res.json(new ApiResponse(200, result, "Quiz attempt status"));
     } catch (error) {
@@ -58,8 +77,10 @@ class QuizController {
     try {
       const userId = req.user!.id;
       const courseId = String(req.params.courseId);
+      const moduleId =
+        typeof req.query.moduleId === "string" ? req.query.moduleId : undefined;
 
-      await this.quizService.resetQuiz(userId, courseId);
+      await this.quizService.resetQuiz(userId, courseId, moduleId);
 
       res.json(new ApiResponse(200, {}, "Quiz reset successfully"));
     } catch (error) {
@@ -70,7 +91,7 @@ class QuizController {
   createQuiz = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const dto = createQuizSchema.parse(req.body);
-      const quiz = await this.quizService.createQuiz(dto);
+      const quiz = await this.quizService.createQuiz(req.user!.id, dto);
       res.json(new ApiResponse(201, quiz, "Quiz created successfully"));
     } catch (error) {
       next(error);
@@ -81,6 +102,7 @@ class QuizController {
     try {
       const dto = updateQuizSchema.parse(req.body);
       const quiz = await this.quizService.updateQuiz(
+        req.user!.id,
         String(req.params.quizId),
         dto,
       );
@@ -93,7 +115,16 @@ class QuizController {
   getQuizByCourse = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const courseId = String(req.params.courseId);
-      const quiz = await this.quizService.getQuizByCourse(courseId);
+      const moduleId =
+        typeof req.query.moduleId === "string" ? req.query.moduleId : undefined;
+      const allModules = req.query.all === "true";
+      const quiz = await this.quizService.getQuizByCourse(
+        courseId,
+        req.user!.id,
+        req.user!.role,
+        moduleId,
+        allModules,
+      );
       res.json(new ApiResponse(200, quiz, "Quiz fetched successfully"));
     } catch (error) {
       next(error);
@@ -102,7 +133,10 @@ class QuizController {
 
   deleteQuiz = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await this.quizService.deleteQuiz(String(req.params.quizId));
+      await this.quizService.deleteQuiz(
+        req.user!.id,
+        String(req.params.quizId),
+      );
       res.json(new ApiResponse(200, {}, "Quiz deleted successfully"));
     } catch (error) {
       next(error);

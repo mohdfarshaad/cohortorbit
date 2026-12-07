@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import {
   ArrowLeft,
@@ -210,6 +211,17 @@ export default function CreatorProfilePage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {creator.createdCohorts.map((cohort) => (
               <Card key={cohort.id}>
+                {cohort.imageUrl && (
+                  <div className="relative aspect-[2/1] overflow-hidden rounded-t-xl">
+                    <Image
+                      src={cohort.imageUrl}
+                      alt={`${cohort.name} cohort`}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
                 <CardContent className="space-y-2 p-5">
                   <h3 className="font-semibold">{cohort.name}</h3>
                   <p className="text-sm text-muted-foreground">

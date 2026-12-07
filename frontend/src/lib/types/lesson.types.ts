@@ -1,3 +1,4 @@
+import { Module } from "./module.types.js";
 import { UserProgress } from "./progress.types.js";
 
 export type LessonType =
@@ -22,6 +23,7 @@ export interface Lesson {
   duration?: string | null;
   courseId: string;
   moduleId?: string | null;
+  module?: Module;
   order: number;
   progress?: UserProgress;
 }

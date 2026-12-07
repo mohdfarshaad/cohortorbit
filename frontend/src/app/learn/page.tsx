@@ -60,20 +60,12 @@ export default function LearnHomePage() {
   const { courses, course, loading, error, fetchCourseById, fetchAllCourses } =
     useCourses();
   const { enrolledCourseIds, getStudentCourses } = useEnrollment();
-  const {
-    continueCourseId,
-    progress,
-    fetchProgress,
-    fetchContinueCourse,
-  } = useProgress();
+  const { continueCourseId, progress, fetchProgress, fetchContinueCourse } =
+    useProgress();
   const { sessions, fetchUpcoming } = useLiveSessions();
   const { feed, fetchFeed } = useCommunity();
-  const {
-    discoverCohorts,
-    memberships,
-    fetchDiscoverCohorts,
-    fetchMyCohorts,
-  } = useCohorts();
+  const { discoverCohorts, memberships, fetchDiscoverCohorts, fetchMyCohorts } =
+    useCohorts();
 
   const isStudent = user?.role === Role.STUDENT;
 
@@ -134,7 +126,8 @@ export default function LearnHomePage() {
     {
       id: "pick-course",
       title: "Pick your first course",
-      description: "Browse the catalogue and enrol in something you want to build.",
+      description:
+        "Browse the catalogue and enrol in something you want to build.",
       href: "/learn/catalog",
       actionLabel: "Browse",
       completed: enrolledCourseIds.length > 0,
@@ -143,7 +136,8 @@ export default function LearnHomePage() {
     {
       id: "start-lesson",
       title: "Start your first lesson",
-      description: "Open the course player and complete one lesson to set momentum.",
+      description:
+        "Open the course player and complete one lesson to set momentum.",
       href: continueCourse
         ? `/learn/courses/${continueCourse.slug}/lessons`
         : "/learn/courses",
@@ -154,7 +148,8 @@ export default function LearnHomePage() {
     {
       id: "join-cohort",
       title: "Join a cohort",
-      description: "Learn with a small group and a schedule that keeps you moving.",
+      description:
+        "Learn with a small group and a schedule that keeps you moving.",
       href: "/learn/cohorts",
       actionLabel: "Find a cohort",
       completed: memberships.length > 0,
@@ -177,85 +172,88 @@ export default function LearnHomePage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 md:space-y-16 md:py-12">
-      <section className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/10 via-background to-muted/60 px-6 py-10 sm:px-10 md:py-14">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-primary/10 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-primary/5 blur-3xl"
-        />
+      {/* Onboarding Section */}
+      {!isStudent && (
+        <section className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/10 via-background to-muted/60 px-6 py-10 sm:px-10 md:py-14">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-primary/10 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-primary/5 blur-3xl"
+          />
 
-        <div className="relative grid gap-10 lg:grid-cols-[1.5fr_0.5fr] lg:items-center">
-          <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border bg-background/80 px-3 py-1.5 text-sm text-muted-foreground backdrop-blur">
-              <GraduationCap className="size-4 text-primary" />
-              Learn from people who do the work
-            </div>
+          <div className="relative grid gap-10 lg:grid-cols-[1.5fr_0.5fr] lg:items-center">
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 rounded-full border bg-background/80 px-3 py-1.5 text-sm text-muted-foreground backdrop-blur">
+                <GraduationCap className="size-4 text-primary" />
+                Learn from people who do the work
+              </div>
 
-            <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
-              {firstName ? (
-                <>
-                  Welcome back,{" "}
-                  <span className="text-primary">{firstName}.</span>
-                </>
-              ) : (
-                <>
-                  Make room for{" "}
-                  <span className="text-primary">what&apos;s next.</span>
-                </>
-              )}
-            </h1>
+              <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl md:text-6xl">
+                {firstName ? (
+                  <>
+                    Welcome back,{" "}
+                    <span className="text-primary">{firstName}.</span>
+                  </>
+                ) : (
+                  <>
+                    Make room for{" "}
+                    <span className="text-primary">what&apos;s next.</span>
+                  </>
+                )}
+              </h1>
 
-            <p className="max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-              Practical courses, scheduled cohorts, and live sessions with
-              instructors who care whether the work actually lands.
-            </p>
+              <p className="max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+                Practical courses, scheduled cohorts, and live sessions with
+                instructors who care whether the work actually lands.
+              </p>
 
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link href="/learn/catalog">
-                  <Search className="mr-2 size-4" />
-                  Explore courses
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link href="/learn/cohorts">
-                  <Users className="mr-2 size-4" />
-                  Browse cohorts
-                </Link>
-              </Button>
-              {!user && (
-                <Button asChild size="lg" variant="ghost">
-                  <Link href="/register">
-                    Create an account
-                    <ArrowUpRight className="ml-2 size-4" />
+              <div className="flex flex-wrap gap-3">
+                <Button asChild size="lg">
+                  <Link href="/learn/catalog">
+                    <Search className="mr-2 size-4" />
+                    Explore courses
                   </Link>
                 </Button>
-              )}
+                <Button asChild size="lg" variant="outline">
+                  <Link href="/learn/cohorts">
+                    <Users className="mr-2 size-4" />
+                    Browse cohorts
+                  </Link>
+                </Button>
+                {!user && (
+                  <Button asChild size="lg" variant="ghost">
+                    <Link href="/register">
+                      Create an account
+                      <ArrowUpRight className="ml-2 size-4" />
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+              <Metric
+                label="Courses to explore"
+                value={String(courses.length)}
+                icon={<BookOpen className="size-4" />}
+              />
+              <Metric
+                label="Active cohorts"
+                value={String(discoverCohorts.length)}
+                icon={<Users className="size-4" />}
+              />
+              <Metric
+                label="Learners in cohorts"
+                value={String(cohortLearners)}
+                icon={<Sparkles className="size-4" />}
+              />
             </div>
           </div>
-
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
-            <Metric
-              label="Courses to explore"
-              value={String(courses.length)}
-              icon={<BookOpen className="size-4" />}
-            />
-            <Metric
-              label="Active cohorts"
-              value={String(discoverCohorts.length)}
-              icon={<Users className="size-4" />}
-            />
-            <Metric
-              label="Learners in cohorts"
-              value={String(cohortLearners)}
-              icon={<Sparkles className="size-4" />}
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {isStudent && (
         <OnboardingChecklist
@@ -289,7 +287,9 @@ export default function LearnHomePage() {
                   <BookOpen className="size-4 text-primary" />
                   Continue learning
                 </div>
-                <h3 className="text-2xl font-semibold">{continueCourse.title}</h3>
+                <h3 className="text-2xl font-semibold">
+                  {continueCourse.title}
+                </h3>
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Progress</span>
@@ -327,6 +327,61 @@ export default function LearnHomePage() {
         </section>
       )}
 
+      {/* Course Sections */}
+
+      <section className="space-y-5">
+        <SectionHeader
+          eyebrow="Find your next skill"
+          title="Explore courses"
+          description="Start at your own pace. Every course comes with a community and a path into a cohort."
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link href="/learn/catalog">
+                Browse all
+                <ArrowRight className="ml-2 size-4" />
+              </Link>
+            </Button>
+          }
+        />
+
+        {error ? (
+          <Card>
+            <CardContent className="py-10 text-center">
+              <p className="font-medium">Courses couldn&apos;t be loaded.</p>
+              <p className="mt-1 text-sm text-muted-foreground">{error}</p>
+              <Button
+                className="mt-4"
+                variant="outline"
+                onClick={() => void fetchAllCourses()}
+              >
+                Try again
+              </Button>
+            </CardContent>
+          </Card>
+        ) : featuredCourses.length > 0 ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredCourses.map((item) => (
+              <LearnCourseCard
+                key={item.id}
+                course={item}
+                enrolled={enrolledCourseIds.includes(item.id)}
+              />
+            ))}
+          </div>
+        ) : (
+          <Card className="border-dashed">
+            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+              <Compass className="size-9 text-muted-foreground" />
+              <h3 className="font-semibold">No published courses yet</h3>
+              <p className="max-w-md text-sm text-muted-foreground">
+                Check back soon to explore new courses from Cohort instructors.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+      </section>
+
+      {/* Cohort Section*/}
       {featuredCohorts.length > 0 && (
         <section className="space-y-5">
           <SectionHeader
@@ -464,58 +519,6 @@ export default function LearnHomePage() {
             </div>
           </section>
         )}
-
-      <section className="space-y-5">
-        <SectionHeader
-          eyebrow="Find your next skill"
-          title="Explore courses"
-          description="Start at your own pace. Every course comes with a community and a path into a cohort."
-          action={
-            <Button asChild variant="outline" size="sm">
-              <Link href="/learn/catalog">
-                Browse all
-                <ArrowRight className="ml-2 size-4" />
-              </Link>
-            </Button>
-          }
-        />
-
-        {error ? (
-          <Card>
-            <CardContent className="py-10 text-center">
-              <p className="font-medium">Courses couldn&apos;t be loaded.</p>
-              <p className="mt-1 text-sm text-muted-foreground">{error}</p>
-              <Button
-                className="mt-4"
-                variant="outline"
-                onClick={() => void fetchAllCourses()}
-              >
-                Try again
-              </Button>
-            </CardContent>
-          </Card>
-        ) : featuredCourses.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredCourses.map((item) => (
-              <LearnCourseCard
-                key={item.id}
-                course={item}
-                enrolled={enrolledCourseIds.includes(item.id)}
-              />
-            ))}
-          </div>
-        ) : (
-          <Card className="border-dashed">
-            <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-              <Compass className="size-9 text-muted-foreground" />
-              <h3 className="font-semibold">No published courses yet</h3>
-              <p className="max-w-md text-sm text-muted-foreground">
-                Check back soon to explore new courses from Cohort instructors.
-              </p>
-            </CardContent>
-          </Card>
-        )}
-      </section>
 
       {!user && (
         <section className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/10 via-background to-muted/50 px-6 py-10 sm:px-10">

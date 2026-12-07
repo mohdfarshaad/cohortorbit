@@ -2,13 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Search,
-  Sparkles,
-  Star,
-  Users,
-} from "lucide-react";
+import { ArrowRight, Search, Sparkles, Star, Users } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -101,10 +95,14 @@ export default function CreatorsPage() {
                 <div className="flex items-start gap-3">
                   <Avatar className="size-14">
                     <AvatarImage src={creator.avatarUrl || undefined} />
-                    <AvatarFallback>{initials(creator.fullName)}</AvatarFallback>
+                    <AvatarFallback>
+                      {initials(creator.fullName)}
+                    </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">
-                    <h2 className="truncate font-semibold">{creator.fullName}</h2>
+                    <h2 className="truncate font-semibold">
+                      {creator.fullName}
+                    </h2>
                     <p className="text-xs text-muted-foreground">
                       {creator.courseCount}{" "}
                       {creator.courseCount === 1 ? "course" : "courses"}
@@ -113,7 +111,8 @@ export default function CreatorsPage() {
                 </div>
 
                 <p className="line-clamp-3 min-h-16 text-sm text-muted-foreground">
-                  {creator.bio || "Creating practical learning experiences on Cohort."}
+                  {creator.bio ||
+                    "Creating practical learning experiences on Cohort."}
                 </p>
 
                 <div className="flex flex-wrap gap-2">

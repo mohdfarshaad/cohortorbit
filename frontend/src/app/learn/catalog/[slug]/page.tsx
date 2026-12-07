@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
-
 import CourseViewSkeleton from "@/components/common/CourseViewSkelton";
 import { AddToCartButton } from "@/components/marketplace/AddToCartButton";
 import { WishlistButton } from "@/components/marketplace/WishlistButton";
@@ -99,9 +98,7 @@ export default function CatalogCoursePage() {
     const courseModules = selectedCourse?.modules ?? [];
 
     if (courseModules.length === 0) {
-      return [
-        { id: "all", title: null as string | null, lessons },
-      ];
+      return [{ id: "all", title: null as string | null, lessons }];
     }
 
     const groups = courseModules
@@ -119,7 +116,11 @@ export default function CatalogCoursePage() {
     );
 
     if (ungrouped.length > 0) {
-      groups.push({ id: "ungrouped", title: "More lessons", lessons: ungrouped });
+      groups.push({
+        id: "ungrouped",
+        title: "More lessons",
+        lessons: ungrouped,
+      });
     }
 
     return groups;
@@ -329,7 +330,9 @@ export default function CatalogCoursePage() {
                 {isEnrolled ? (
                   <>
                     <Button asChild size="sm" variant="outline">
-                      <Link href={`/learn/courses/${selectedCourse.slug}/community`}>
+                      <Link
+                        href={`/learn/courses/${selectedCourse.slug}/community`}
+                      >
                         <MessageCircle className="mr-2 size-4" />
                         Community
                       </Link>
@@ -346,7 +349,7 @@ export default function CatalogCoursePage() {
                     {selectedCourse.instructor?.id && (
                       <Button asChild size="sm" variant="outline">
                         <Link
-                          href={`/learn/creators/${selectedCourse.instructor.id}`}
+                          href={`/creator/${selectedCourse.instructor.id}`}
                         >
                           <Users className="mr-2 size-4" />
                           Meet the creator
@@ -447,7 +450,12 @@ export default function CatalogCoursePage() {
                     price={selectedCourse.price}
                     className="w-full"
                   />
-                  <Button asChild size="lg" variant="outline" className="w-full">
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="outline"
+                    className="w-full"
+                  >
                     <Link href={purchaseHref}>
                       Buy now
                       <ArrowRight className="ml-2 size-4" />
@@ -468,7 +476,10 @@ export default function CatalogCoursePage() {
               </div>
 
               {isEnrolled && (
-                <Badge variant="secondary" className="w-full justify-center py-1.5">
+                <Badge
+                  variant="secondary"
+                  className="w-full justify-center py-1.5"
+                >
                   You already have access to this course
                 </Badge>
               )}

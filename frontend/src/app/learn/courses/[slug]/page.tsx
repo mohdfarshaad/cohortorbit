@@ -10,6 +10,7 @@ import {
   CalendarDays,
   Clock3,
   MessageCircle,
+  PlayCircle,
   Users,
 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
@@ -47,11 +48,7 @@ export default function EnrolledCoursePage() {
     error: lessonsError,
     fetchLessonsByCourseId,
   } = useLessons();
-  const {
-    progress,
-    loading: progressLoading,
-    fetchProgress,
-  } = useProgress();
+  const { progress, loading: progressLoading, fetchProgress } = useProgress();
   const [checkedSlug, setCheckedSlug] = useState<string | null>(null);
 
   useEffect(() => {
@@ -102,6 +99,14 @@ export default function EnrolledCoursePage() {
     fetchProgress,
   ]);
 
+  const lessonNumber = useMemo(() => {
+    const map = new Map<string, number>();
+    lessons.forEach((lesson, index) => {
+      map.set(lesson.id, index + 1);
+    });
+    return map;
+  }, [lessons]);
+
   const sortedLessons = useMemo(
     () => [...lessons].sort((first, second) => first.order - second.order),
     [lessons],
@@ -133,7 +138,11 @@ export default function EnrolledCoursePage() {
     );
 
     if (ungrouped.length > 0) {
-      groups.push({ id: "ungrouped", title: "More lessons", lessons: ungrouped });
+      groups.push({
+        id: "ungrouped",
+        title: "More lessons",
+        lessons: ungrouped,
+      });
     }
 
     return groups;
@@ -156,7 +165,9 @@ export default function EnrolledCoursePage() {
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <Card>
           <CardContent className="space-y-4 py-12">
-            <h1 className="text-xl font-semibold">Course details unavailable</h1>
+            <h1 className="text-xl font-semibold">
+              Course details unavailable
+            </h1>
             <p className="text-sm text-muted-foreground">
               {error || "This course could not be loaded."}
             </p>
@@ -227,16 +238,37 @@ export default function EnrolledCoursePage() {
                         {group.title}
                       </h3>
                     )}
-                    {group.lessons.map((lesson) => (
-                      <LessonItem
-                        key={lesson.id}
-                        id={lesson.id}
-                        title={lesson.title}
-                        description={lesson.description}
-                        order={lesson.order}
-                        videoUrl={lesson.videoUrl}
-                      />
-                    ))}
+                    <div className="divide-y overflow-hidden rounded-xl border">
+                      {group.lessons.map((lesson) => (
+                        <div
+                          key={lesson.id}
+                          className="flex items-center gap-3 bg-card p-4"
+                        >
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium">
+                            {lessonNumber.get(lesson.id)}
+                          </span>
+
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium">
+                              {lesson.title}
+                            </p>
+                            <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                              <span className="capitalize">
+                                {lesson.type?.toLowerCase() || "lesson"}
+                              </span>
+                              {lesson.duration && (
+                                <span className="flex items-center gap-1">
+                                  <Clock3 className="size-3" />
+                                  {lesson.duration}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <PlayCircle className="size-5 shrink-0 text-primary" />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -252,7 +284,9 @@ export default function EnrolledCoursePage() {
           <Card className="overflow-hidden lg:sticky lg:top-24">
             <div className="relative aspect-video bg-muted">
               <Image
-                src={course.thumbnailUrl || "/images/thumbnail_placeholder.jpeg"}
+                src={
+                  course.thumbnailUrl || "/images/thumbnail_placeholder.jpeg"
+                }
                 alt=""
                 fill
                 sizes="(max-width: 1024px) 100vw, 340px"

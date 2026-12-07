@@ -18,6 +18,7 @@ export interface Course {
   reviewCount?: number;
   enrollmentCount?: number;
   lessonCount?: number;
+  _count?: { quizzes: number };
 
   // relations
   lesson?: Lesson;

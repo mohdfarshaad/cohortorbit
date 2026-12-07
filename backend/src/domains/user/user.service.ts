@@ -207,6 +207,7 @@ class UserService {
             id: true,
             name: true,
             description: true,
+            imageUrl: true,
             startDate: true,
             endDate: true,
             course: { select: { id: true, title: true, slug: true } },

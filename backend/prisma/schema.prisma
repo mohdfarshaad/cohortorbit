@@ -158,6 +158,8 @@ model Module {
 
   course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons Lesson[]
+  quizzes Quiz[]
+  quizAttempts QuizAttempt[]
 
   @@unique([courseId, order])
   @@index([courseId])
@@ -313,13 +315,16 @@ model BillingAddress {
 model Quiz {
   id        String   @id @default(cuid())
   courseId  String
+  moduleId  String?
   question  String
   options   Json
   answer    String
   createdAt DateTime @default(now())
 
   course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module Module? @relation(fields: [moduleId], references: [id], onDelete: Cascade)
 
+  @@index([moduleId])
   @@map("quizzes")
 }
 
@@ -327,14 +332,18 @@ model QuizAttempt {
   id        String   @id @default(cuid())
   userId    String
   courseId  String
+  moduleId  String?
   score     Int
   passed    Boolean
+  attemptCount Int @default(1)
   createdAt DateTime @default(now())
 
   user   User   @relation(fields: [userId], references: [id])
   course Course @relation(fields: [courseId], references: [id])
+  module Module? @relation(fields: [moduleId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, courseId])
+  @@unique([userId, moduleId])
+  @@index([userId, courseId])
 }
 
 model Post {
@@ -386,6 +395,7 @@ model Cohort {
   id           String   @id @default(cuid())
   name         String
   description  String?
+  imageUrl     String?
   courseId     String
   instructorId String
   startDate    DateTime

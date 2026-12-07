@@ -7,7 +7,6 @@ import {
   GraduationCap,
   Home,
   MessageCircle,
-  Radio,
   Settings2,
   ShoppingBag,
   Users,
@@ -31,8 +30,7 @@ import { BRAND_NAME } from "@/config/brand";
 const items = [
   { title: "Dashboard", url: "/studio", icon: Home },
   { title: "My Courses", url: "/studio/courses", icon: BookOpen },
-  { title: "Cohorts", url: "/studio/cohorts", icon: CalendarDays },
-  { title: "Live Sessions", url: "/studio/sessions", icon: Radio },
+  { title: "Cohorts & Sessions", url: "/studio/cohorts", icon: CalendarDays },
   { title: "Community", url: "/studio/community", icon: MessageCircle },
   { title: "Enrollments", url: "/studio/enrollments", icon: Users },
   { title: "Orders", url: "/studio/orders", icon: ShoppingBag },
@@ -82,7 +80,9 @@ export function AppSidebar() {
                   item.url === "/studio"
                     ? pathname === "/studio"
                     : pathname === item.url ||
-                      pathname.startsWith(`${item.url}/`);
+                      pathname.startsWith(`${item.url}/`) ||
+                      (item.url === "/studio/cohorts" &&
+                        pathname.startsWith("/studio/sessions"));
 
                 const Icon = item.icon;
 

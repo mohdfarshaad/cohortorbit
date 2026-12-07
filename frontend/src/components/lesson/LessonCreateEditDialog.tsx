@@ -48,7 +48,8 @@ const lessonTypes: { value: LessonType; label: string }[] = [
   { value: "RESOURCE", label: "Resource link" },
 ];
 
-const URL_TYPES: LessonType[] = ["VIDEO", "YOUTUBE", "TWITCH"];
+const REQUIRED_URL_TYPES: LessonType[] = ["YOUTUBE", "TWITCH"];
+const VIDEO_URL_TYPES: LessonType[] = ["VIDEO", "YOUTUBE", "TWITCH"];
 
 function LessonCreateEditDialog({
   open,
@@ -116,8 +117,10 @@ function LessonCreateEditDialog({
       return;
     }
 
-    const needsUrl = URL_TYPES.includes(formData.type);
-    if (needsUrl && !formData.videoUrl.trim()) {
+    if (
+      REQUIRED_URL_TYPES.includes(formData.type) &&
+      !formData.videoUrl.trim()
+    ) {
       toast.error("Add a video or stream URL for this lesson type");
       return;
     }
@@ -136,7 +139,7 @@ function LessonCreateEditDialog({
     });
   };
 
-  const needsUrl = URL_TYPES.includes(formData.type);
+  const needsUrl = VIDEO_URL_TYPES.includes(formData.type);
   const needsContent = ["TEXT", "ARTICLE"].includes(formData.type);
   const needsResource = ["PDF", "FILE", "RESOURCE"].includes(formData.type);
 

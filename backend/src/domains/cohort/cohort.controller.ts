@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import { ApiResponse } from "../../utils/ApiResponse.js";
+import { ApiError } from "../../utils/ApiError.js";
 import { createCohortSchema, updateCohortSchema } from "./cohort.schema.js";
 import CohortService from "./cohort.service.js";
 
@@ -114,6 +115,33 @@ class CohortController {
       );
       return res.json(
         new ApiResponse(200, data, "Cohort updated successfully"),
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  uploadCohortImage = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const files = req.files as { image?: Express.Multer.File[] };
+      if (!files?.image?.[0]) {
+        throw ApiError.badRequest("Cohort image file is required");
+      }
+      if (!files.image[0].mimetype.startsWith("image/")) {
+        throw ApiError.badRequest("Cohort image must be an image file");
+      }
+
+      const cohort = await this.service.uploadCohortImage(
+        req.user!.id,
+        String(req.params.cohortId),
+        files.image[0].path,
+      );
+      return res.json(
+        new ApiResponse(200, cohort, "Cohort image uploaded successfully"),
       );
     } catch (error) {
       next(error);

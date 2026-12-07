@@ -4,6 +4,7 @@ import { prisma } from "../../prisma.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { uploadOnCloudinary } from "../../utils/cloudinary.js";
 import { CreateCourseDTO, UpdateCourseDTO } from "./course.schema.js";
+import { Role } from "../user/user.types.js";
 
 const marketplaceCourseInclude = {
   instructor: {
@@ -30,6 +31,7 @@ const marketplaceCourseInclude = {
       title: true,
       description: true,
       order: true,
+      _count: { select: { quizzes: true } },
       lessons: {
         select: {
           id: true,
@@ -51,6 +53,7 @@ const marketplaceCourseInclude = {
       enrollments: true,
       reviews: true,
       lessons: true,
+      quizzes: true,
     },
   },
 };
@@ -114,7 +117,7 @@ class CourseService {
     return course;
   }
 
-  async getCourseBySlug(slug: string) {
+  async getCourseBySlug(slug: string, viewerId?: string) {
     const course = await prisma.course.findUnique({
       where: { slug },
       include: marketplaceCourseInclude,
@@ -124,6 +127,31 @@ class CourseService {
       throw new ApiError(404, "Course not found");
     }
 
+    if (!course.isPublished) {
+      const isOwner = course.instructorId === viewerId;
+      const isEnrolled = viewerId
+        ? Boolean(
+            await prisma.enrollment.findUnique({
+              where: {
+                userId_courseId: { userId: viewerId, courseId: course.id },
+              },
+            }),
+          )
+        : false;
+      if (!isOwner && !isEnrolled) {
+        throw new ApiError(404, "Course not found");
+      }
+    }
+
+    return withMarketplaceStats(course);
+  }
+
+  async getInstructorCourseBySlug(instructorId: string, slug: string) {
+    const course = await prisma.course.findFirst({
+      where: { slug, instructorId },
+      include: marketplaceCourseInclude,
+    });
+    if (!course) throw ApiError.notFound("Course not found");
     return withMarketplaceStats(course);
   }
 
@@ -146,10 +174,20 @@ class CourseService {
     return course;
   }
 
-  static async uploadCourseThumbnail(courseId: string, filePath: string) {
+  static async uploadCourseThumbnail(
+    instructorId: string,
+    courseId: string,
+    filePath: string,
+  ) {
     if (!courseId || !filePath) {
       throw ApiError.badRequest("CourseId and file are required");
     }
+
+    const course = await prisma.course.findFirst({
+      where: { id: courseId, instructorId },
+      select: { id: true },
+    });
+    if (!course) throw ApiError.notFound("Course not found");
 
     const upload = (await uploadOnCloudinary(
       filePath,
@@ -162,19 +200,32 @@ class CourseService {
 
     const thumbnailUrl = upload.secure_url;
 
-    const course = await prisma.course.update({
+    const updatedCourse = await prisma.course.update({
       where: { id: courseId },
       data: { thumbnailUrl },
     });
 
-    if (!course) {
+    if (!updatedCourse) {
       throw ApiError.internal("Failed to save thumbnail");
     }
 
     return thumbnailUrl;
   }
 
-  async updateCourse(courseId: string, data: UpdateCourseDTO) {
+  private async getOwnedCourse(instructorId: string, courseId: string) {
+    const course = await prisma.course.findFirst({
+      where: { id: courseId, instructorId },
+    });
+    if (!course) throw ApiError.notFound("Course not found");
+    return course;
+  }
+
+  async updateCourse(
+    instructorId: string,
+    courseId: string,
+    data: UpdateCourseDTO,
+  ) {
+    await this.getOwnedCourse(instructorId, courseId);
     const updated = await prisma.course.update({
       where: { id: courseId },
       data,
@@ -183,26 +234,64 @@ class CourseService {
     return updated;
   }
 
-  async deleteCourse(courseId: string) {
+  async deleteCourse(instructorId: string, courseId: string) {
     if (!courseId) {
       throw ApiError.badRequest("CourseId is required");
     }
 
+    await this.getOwnedCourse(instructorId, courseId);
     await prisma.course.delete({ where: { id: courseId } });
     return true;
   }
 
-  async publishCourse(courseId: string, isPublished: boolean) {
+  async publishCourse(
+    instructorId: string,
+    courseId: string,
+    isPublished: boolean,
+  ) {
     if (typeof isPublished !== "boolean") {
       throw ApiError.badRequest("Publish flag required");
     }
 
-    const course = await prisma.course.findUnique({
-      where: { id: courseId },
-    });
+    const course = await this.getOwnedCourse(instructorId, courseId);
 
-    if (!course) {
-      throw ApiError.notFound(`Course with ID ${courseId} not found`);
+    if (isPublished) {
+      if (!course.description?.trim()) {
+        throw ApiError.badRequest("Add a course description before publishing");
+      }
+
+      const lessons = await prisma.lesson.findMany({
+        where: { courseId },
+        select: { title: true, type: true, content: true, videoUrl: true, resourceUrl: true },
+      });
+      if (lessons.length === 0) {
+        throw ApiError.badRequest("Add at least one lesson before publishing");
+      }
+
+      const incomplete = lessons.find((lesson) => {
+        if (lesson.type === "ARTICLE" || lesson.type === "TEXT") {
+          return !lesson.content?.trim();
+        }
+        if (["PDF", "FILE", "RESOURCE"].includes(lesson.type)) {
+          return !lesson.resourceUrl?.trim();
+        }
+        return !lesson.videoUrl?.trim();
+      });
+      if (incomplete) {
+        throw ApiError.badRequest(
+          `Complete the content for "${incomplete.title}" before publishing`,
+        );
+      }
+
+      const emptyQuizModule = await prisma.module.findFirst({
+        where: { courseId, quizzes: { some: {} }, lessons: { none: {} } },
+        select: { title: true },
+      });
+      if (emptyQuizModule) {
+        throw ApiError.badRequest(
+          `Add at least one lesson to "${emptyQuizModule.title}" before publishing`,
+        );
+      }
     }
 
     return await prisma.course.update({
@@ -220,13 +309,20 @@ class CourseService {
     return courses.map(withMarketplaceStats);
   }
 
-  async getCourseById(id: string) {
+  async getCourseById(id: string, viewerId: string, viewerRole: Role) {
     const course = await prisma.course.findUnique({
       where: { id },
       include: marketplaceCourseInclude,
     });
 
     if (!course) throw ApiError.notFound("Course not found");
+    if (
+      !course.isPublished &&
+      course.instructorId !== viewerId &&
+      viewerRole !== Role.ADMIN
+    ) {
+      throw ApiError.notFound("Course not found");
+    }
     return withMarketplaceStats(course);
   }
 }

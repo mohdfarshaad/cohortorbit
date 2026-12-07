@@ -16,7 +16,7 @@ function CourseEditPage() {
   const {
     course,
     loading: courseLoading,
-    fetchCourseBySlug,
+    fetchInstructorCourseBySlug,
     fetchCourseById,
     updateCourse,
     uploadCourseThumbnail,
@@ -29,9 +29,9 @@ function CourseEditPage() {
   // Fetch course
   useEffect(() => {
     if (slug) {
-      fetchCourseBySlug(slug);
+      fetchInstructorCourseBySlug(slug);
     }
-  }, [slug, fetchCourseBySlug]);
+  }, [slug, fetchInstructorCourseBySlug]);
 
   // Update course
   const handleOnSubmit = async (data: UpdateCourseDTO) => {

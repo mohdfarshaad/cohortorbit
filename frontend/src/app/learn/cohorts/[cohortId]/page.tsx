@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -222,12 +223,24 @@ export default function StudentCohortDetailPage() {
       </Button>
 
       <section className="relative overflow-hidden rounded-3xl border bg-gradient-to-br from-primary/10 via-background to-muted/60 p-6 sm:p-8">
+        {product.imageUrl && (
+          <>
+            <Image
+              src={product.imageUrl}
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-background/75" />
+          </>
+        )}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-primary/10 blur-3xl"
         />
 
-        <div className="relative grid gap-8 lg:grid-cols-[1.4fr_0.6fr]">
+        <div className="relative z-10 grid gap-8 lg:grid-cols-[1.4fr_0.6fr]">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary" className="gap-1">
@@ -514,7 +527,7 @@ export default function StudentCohortDetailPage() {
                   {product.instructor.fullName}
                 </p>
                 <Link
-                  href={`/learn/creators/${product.instructor.id}`}
+                  href={`/creator/${product.instructor.id}`}
                   className="text-xs text-muted-foreground transition-colors hover:text-foreground"
                 >
                   View creator profile

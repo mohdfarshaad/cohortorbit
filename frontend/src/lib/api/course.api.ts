@@ -10,6 +10,10 @@ export const CourseAPI = {
     http<ApiResponse<Course>>(`/courses/${courseId}`, { method: "GET" }),
   getCourseBySlug: (slug: string) =>
     http<ApiResponse<Course>>(`/courses/slug/${slug}`, { method: "GET" }),
+  getInstructorCourseBySlug: (slug: string) =>
+    http<ApiResponse<Course>>(`/courses/instructor/slug/${slug}`, {
+      method: "GET",
+    }),
 
   getInstructorCourses: () =>
     http<ApiResponse<Course[]>>(`/courses/me`, { method: "GET" }),

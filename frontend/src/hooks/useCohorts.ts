@@ -103,6 +103,22 @@ function useCohorts() {
     [run],
   );
 
+  const uploadCohortImage = useCallback(
+    async (cohortId: string, formData: FormData) => {
+      const res = await run<ApiResponse<Cohort>>(() =>
+        CohortAPI.uploadCohortImage(cohortId, formData),
+      );
+      if (!res) return null;
+
+      setCohorts((prev) =>
+        prev.map((item) => (item.id === cohortId ? res.data : item)),
+      );
+      setCohort((prev) => (prev?.id === cohortId ? res.data : prev));
+      return res.data;
+    },
+    [run],
+  );
+
   const updateCohort = useCallback(
     async (cohortId: string, data: UpdateCohortDTO) => {
       const res = await run<ApiResponse<Cohort>>(() =>
@@ -196,6 +212,7 @@ function useCohorts() {
     fetchCohort,
     fetchCohortPreview,
     createCohort,
+    uploadCohortImage,
     updateCohort,
     deleteCohort,
     joinCohort,

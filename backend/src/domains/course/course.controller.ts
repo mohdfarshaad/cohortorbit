@@ -13,7 +13,10 @@ class CourseController {
     try {
       const slug = String(req.params.slug);
 
-      const course = await this.courseService.getCourseBySlug(slug);
+      const course = await this.courseService.getCourseBySlug(
+        slug,
+        req.user?.id,
+      );
 
       res.json(new ApiResponse(200, course));
     } catch (error) {
@@ -32,6 +35,22 @@ class CourseController {
       res.json(
         new ApiResponse(200, data, "Instructor courses fetched successfully"),
       );
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getInstructorCourseBySlug = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    try {
+      const course = await this.courseService.getInstructorCourseBySlug(
+        req.user!.id,
+        String(req.params.slug),
+      );
+      res.json(new ApiResponse(200, course, "Instructor course fetched"));
     } catch (error) {
       next(error);
     }
@@ -80,6 +99,7 @@ class CourseController {
       }
 
       const url = await CourseService.uploadCourseThumbnail(
+        req.user!.id,
         courseId,
         files.thumbnail[0].path,
       );
@@ -96,7 +116,11 @@ class CourseController {
     try {
       const dto = updateCourseSchema.parse(req.body);
       const courseId = String(req.params.courseId);
-      const data = await this.courseService.updateCourse(courseId, dto);
+      const data = await this.courseService.updateCourse(
+        req.user!.id,
+        courseId,
+        dto,
+      );
       res.json(new ApiResponse(200, data, "Course updated successfully"));
     } catch (error) {
       next(error);
@@ -106,7 +130,7 @@ class CourseController {
   deleteCourse = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const courseId = String(req.params.courseId);
-      await this.courseService.deleteCourse(courseId);
+      await this.courseService.deleteCourse(req.user!.id, courseId);
       res.json(new ApiResponse(200, {}, "Course deleted successfully"));
     } catch (error) {
       next(error);
@@ -117,8 +141,12 @@ class CourseController {
     try {
       const courseId = String(req.params.courseId);
       const isPublished = req.body.isPublished;
-      await this.courseService.publishCourse(courseId, isPublished);
-      res.json(new ApiResponse(200, {}, "Course published successfully"));
+      const course = await this.courseService.publishCourse(
+        req.user!.id,
+        courseId,
+        isPublished,
+      );
+      res.json(new ApiResponse(200, course, "Course publication updated"));
     } catch (error) {
       next(error);
     }
@@ -137,6 +165,8 @@ class CourseController {
     try {
       const course = await this.courseService.getCourseById(
         String(req.params.courseId),
+        req.user!.id,
+        req.user!.role,
       );
       res.json(new ApiResponse(200, course, "Course fetched successfully"));
     } catch (error) {

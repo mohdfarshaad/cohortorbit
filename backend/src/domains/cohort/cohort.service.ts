@@ -2,6 +2,8 @@ import { prisma } from "../../prisma.js";
 import { ApiError } from "../../utils/ApiError.js";
 import { Role } from "../user/user.types.js";
 import type { CreateCohortDTO, UpdateCohortDTO } from "./cohort.schema.js";
+import type { UploadApiResponse } from "cloudinary";
+import { uploadOnCloudinary } from "../../utils/cloudinary.js";
 
 const cohortSummaryInclude = {
   course: { select: { id: true, title: true, slug: true, thumbnailUrl: true } },
@@ -177,6 +179,33 @@ class CohortService {
       data: dto,
       include: cohortSummaryInclude,
     });
+  }
+
+  async uploadCohortImage(
+    instructorId: string,
+    cohortId: string,
+    filePath: string,
+  ) {
+    if (!filePath) throw ApiError.badRequest("Cohort image file is required");
+
+    const cohort = await prisma.cohort.findFirst({
+      where: { id: cohortId, instructorId },
+      select: { id: true },
+    });
+    if (!cohort) throw ApiError.notFound("Cohort not found");
+
+    const upload = (await uploadOnCloudinary(
+      filePath,
+      "image",
+    )) as UploadApiResponse;
+    if (!upload) throw ApiError.internal("Cohort image upload failed");
+
+    const updated = await prisma.cohort.update({
+      where: { id: cohortId },
+      data: { imageUrl: upload.secure_url },
+      include: cohortSummaryInclude,
+    });
+    return updated;
   }
 
   async deleteCohort(instructorId: string, cohortId: string) {

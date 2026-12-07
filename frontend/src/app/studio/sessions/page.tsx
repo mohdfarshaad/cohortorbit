@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarPlus, Radio, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -139,10 +140,15 @@ export default function StudioLiveSessionsPage() {
             courses and cohorts.
           </p>
         </div>
-        <Button onClick={() => setOpen(true)}>
-          <CalendarPlus className="mr-2 size-4" />
-          Schedule session
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            <Link href="/studio/cohorts">Cohorts</Link>
+          </Button>
+          <Button onClick={() => setOpen(true)}>
+            <CalendarPlus className="mr-2 size-4" />
+            Schedule session
+          </Button>
+        </div>
       </header>
 
       {error && (

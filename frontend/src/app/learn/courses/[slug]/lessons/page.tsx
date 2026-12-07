@@ -276,6 +276,17 @@ export default function CoursePlayerPage() {
   );
   const currentLesson = sortedLessons[currentIndex];
   const nextLesson = sortedLessons[currentIndex + 1];
+  const legacyQuizCount =
+    (course?._count?.quizzes ?? 0) -
+    (course?.modules ?? []).reduce(
+      (count, module) => count + (module._count?.quizzes ?? 0),
+      0,
+    );
+  const hasLegacyQuiz = legacyQuizCount > 0;
+  const moduleQuizzesComplete =
+    progress?.moduleProgress.every(
+      (module) => !module.hasQuiz || module.quizPassed,
+    ) ?? false;
   const isComplete = progress
     ? progress.completedLessons === progress.totalLessons &&
       progress.totalLessons > 0
@@ -330,6 +341,27 @@ export default function CoursePlayerPage() {
 
     if (!result) {
       toast.error("We couldn’t save your progress. Please try again.");
+      return;
+    }
+
+    const currentModule = course?.modules?.find(
+      (module) => module.id === currentLesson?.moduleId,
+    );
+    const moduleLessons = currentModule
+      ? sortedLessons.filter((lesson) => lesson.moduleId === currentModule.id)
+      : [];
+    const moduleHasQuiz = (currentModule?._count?.quizzes ?? 0) > 0;
+    const moduleLessonsWillBeComplete =
+      moduleLessons.length > 0 &&
+      moduleLessons.every(
+        (lesson) =>
+          lesson.id === currentLessonId ||
+          progress?.completedLessonIds?.includes(lesson.id),
+      );
+    if (moduleHasQuiz && moduleLessonsWillBeComplete && currentModule) {
+      router.push(
+        `/learn/courses/${course.slug}/lessons/quiz?moduleId=${encodeURIComponent(currentModule.id)}`,
+      );
       return;
     }
 
@@ -392,7 +424,9 @@ export default function CoursePlayerPage() {
               <span className="hidden sm:inline">Community</span>
             </Link>
           </Button>
-          {isComplete && (
+          {hasLegacyQuiz &&
+            progress?.completedLessons === progress?.totalLessons &&
+            moduleQuizzesComplete && (
             <Button
               size="sm"
               onClick={() =>
@@ -401,7 +435,7 @@ export default function CoursePlayerPage() {
             >
               Take quiz
             </Button>
-          )}
+            )}
         </div>
       </header>
 
@@ -427,7 +461,7 @@ export default function CoursePlayerPage() {
                   </p>
                 )}
               </div>
-              {isComplete && !nextLesson ? (
+              {isComplete && !nextLesson && !hasLegacyQuiz ? (
                 <Button
                   onClick={() =>
                     router.push(`/learn/courses/${course.slug}/lessons/quiz`)
@@ -466,6 +500,9 @@ export default function CoursePlayerPage() {
                   {progress?.completedLessons ?? 0} of{" "}
                   {progress?.totalLessons ?? sortedLessons.length} lessons
                   complete
+                  {progress?.totalAssessments
+                    ? ` · ${progress.completedAssessments} of ${progress.totalAssessments} quizzes passed`
+                    : ""}
                 </p>
               </CardContent>
             </Card>
@@ -552,6 +589,44 @@ export default function CoursePlayerPage() {
                       </button>
                     );
                   })}
+                      {group.id !== "all" &&
+                        group.id !== "ungrouped" &&
+                        (course?.modules?.find((module) => module.id === group.id)
+                          ?._count?.quizzes ?? 0) > 0 && (
+                          <div className="px-3 pt-2">
+                            {(() => {
+                              const moduleProgress = progress?.moduleProgress.find(
+                              (item) => item.moduleId === group.id,
+                              );
+                              const lessonsComplete =
+                                moduleProgress &&
+                                moduleProgress.totalLessons > 0 &&
+                                moduleProgress.completedLessons ===
+                                  moduleProgress.totalLessons;
+                              return moduleProgress?.quizPassed ? (
+                              <Button asChild size="sm" variant="outline" className="w-full">
+                                <Link
+                                  href={`/learn/courses/${course.slug}/lessons/quiz?moduleId=${encodeURIComponent(group.id)}`}
+                                >
+                                  Review module quiz
+                                </Link>
+                              </Button>
+                              ) : lessonsComplete ? (
+                                <Button asChild size="sm" className="w-full">
+                                  <Link
+                                    href={`/learn/courses/${course.slug}/lessons/quiz?moduleId=${encodeURIComponent(group.id)}`}
+                                  >
+                                    Take module quiz
+                                  </Link>
+                                </Button>
+                              ) : (
+                                <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+                                  Complete this module’s lessons to unlock its quiz.
+                                </p>
+                              );
+                            })()}
+                          </div>
+                        )}
                 </div>
               ))}
             </nav>

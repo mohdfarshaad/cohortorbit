@@ -2,8 +2,6 @@
 
 CohortOrbit is a web learning platform with separate student and instructor experiences. Instructors can create and publish courses with lessons and quizzes; students can browse the catalog, enroll, follow lesson progress, and purchase courses through Razorpay.
 
-**Live application:** [CohortOrbit](https://cohortorbit.zyverce.com)
-
 ## Screenshots
 
 ### Student experience
@@ -20,19 +18,19 @@ CohortOrbit is a web learning platform with separate student and instructor expe
 
 ![CohortOrbit lesson player](docs/screenshots/learn/lesson-player.png)
 
-**Quiz interface**
+**Cohort**
 
-![CohortOrbit quiz interface](docs/screenshots/learn/quiz.png)
+![CohortOrbit quiz interface](docs/screenshots/learn/cohort.png)
 
-**Checkout and payment success**
+**Checkout**
 
-![CohortOrbit payment success](docs/screenshots/learn/payment-success.png)
+![CohortOrbit payment success](docs/screenshots/learn/checkout.png)
 
 ### Instructor experience
 
 **Instructor dashboard**
 
-![CohortOrbit instructor dashboard](docs/screenshots/studio/dashboard-home.png)
+![CohortOrbit instructor dashboard](docs/screenshots/studio/studio.png)
 
 **Course editor**
 
@@ -42,6 +40,13 @@ CohortOrbit is a web learning platform with separate student and instructor expe
 
 ![CohortOrbit course editor](docs/screenshots/studio/enrollments.png)
 
+**Cohorts**
+
+![CohortOrbit course editor](docs/screenshots/studio/cohorts.png)
+
+**Orders**
+
+![CohortOrbit course editor](docs/screenshots/studio/orders.png)
 
 ## What it includes
 
@@ -54,14 +59,14 @@ CohortOrbit is a web learning platform with separate student and instructor expe
 
 ## Technology
 
-| Area | Technologies |
-|---|---|
-| Web client | Next.js App Router, React, TypeScript, Tailwind CSS, Radix UI |
-| API | Express 5, TypeScript, Bun for development and tests |
-| Data | PostgreSQL, Prisma |
-| Validation | Zod |
-| Media and payments | Cloudinary, Razorpay |
-| Authentication | JWT access and refresh tokens in HTTP-only cookies |
+| Area               | Technologies                                                  |
+| ------------------ | ------------------------------------------------------------- |
+| Web client         | Next.js App Router, React, TypeScript, Tailwind CSS, Radix UI |
+| API                | Express 5, TypeScript, Bun for development and tests          |
+| Data               | PostgreSQL, Prisma                                            |
+| Validation         | Zod                                                           |
+| Media and payments | Cloudinary, Razorpay                                          |
+| Authentication     | JWT access and refresh tokens in HTTP-only cookies            |
 
 ## Architecture
 
